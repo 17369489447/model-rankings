@@ -1,0 +1,2584 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>模型排行</title>
+    <style>
+      button, [role="button"], summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      /* 深色液态玻璃 · 靛紫极光 / 浅紫灰磨砂双主题 */
+      :root{
+        color-scheme:dark;
+        --bg:#0d0f1c;
+        --bg-grad:
+          radial-gradient(600px 300px at 15% -10%, rgba(99,102,241,.55), transparent 60%),
+          radial-gradient(500px 280px at 95% 0%, rgba(168,85,247,.40), transparent 60%),
+          radial-gradient(500px 320px at 80% 115%, rgba(45,212,191,.28), transparent 60%),
+          linear-gradient(160deg,#0d0f1c,#141228 55%,#0c1420);
+        --ink:#f4f5fb;
+        --muted:rgba(244,245,251,.78);
+        --faint:rgba(244,245,251,.62);
+        --glass:rgba(255,255,255,.07);
+        --glass-2:rgba(255,255,255,.11);
+        --glass-3:rgba(255,255,255,.16);
+        --border:rgba(255,255,255,.15);
+        --border-strong:rgba(255,255,255,.28);
+        --highlight:inset 0 1px 0 rgba(255,255,255,.18);
+        --shadow:0 18px 50px rgba(2,4,18,.38);
+        --sticky-bg:rgba(24,22,48,.97);
+        --panel-solid:#1b1936;
+        --overlay:rgba(5,6,18,.72);
+        --accent:#a5b4fc;
+        --accent-2:#c084fc;
+        --accent-grad:linear-gradient(135deg,#818cf8,#c084fc);
+        --gold-grad:linear-gradient(135deg,#fde68a,#f59e0b);
+        --gold-ink:#3a2403;
+        --green:#6ee7b7;
+        --red:#fda4af;
+        --amber:#fcd34d;
+        --tabs-h:64px;
+        --rank-w:86px;
+        --tray-clearance:0px;
+        --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+        --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+      }
+      :root[data-theme="light"]{
+        color-scheme:light;
+        --bg:#eef0fb;
+        --bg-grad:
+          radial-gradient(620px 320px at 12% -10%, rgba(129,140,248,.34), transparent 62%),
+          radial-gradient(520px 300px at 96% 0%, rgba(192,132,252,.28), transparent 62%),
+          radial-gradient(520px 340px at 82% 115%, rgba(45,212,191,.22), transparent 62%),
+          linear-gradient(160deg,#f4f5fd,#e9ebfa 55%,#e7f3f4);
+        --ink:#1c1e33;
+        --muted:rgba(28,30,51,.76);
+        --faint:rgba(28,30,51,.62);
+        --glass:rgba(255,255,255,.58);
+        --glass-2:rgba(255,255,255,.72);
+        --glass-3:rgba(255,255,255,.88);
+        --border:rgba(79,70,229,.16);
+        --border-strong:rgba(79,70,229,.32);
+        --highlight:inset 0 1px 0 rgba(255,255,255,.85);
+        --shadow:0 18px 46px rgba(76,70,160,.16);
+        --sticky-bg:rgba(248,248,255,.97);
+        --panel-solid:#f7f7ff;
+        --overlay:rgba(42,40,86,.42);
+        --accent:#4f46e5;
+        --accent-2:#9333ea;
+        --green:#047857;
+        --red:#be123c;
+        --amber:#b45309;
+      }
+      *{box-sizing:border-box}
+      html{scrollbar-color:rgba(165,180,252,.55) transparent;background:var(--bg)}
+      body{margin:0;color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.55;background:var(--bg);
+        padding-bottom:calc(var(--tray-clearance,0px) + 28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+      body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bg-grad)}
+      body.cmp-open{overflow:hidden}
+      a{color:var(--accent);text-underline-offset:3px}
+      a:hover{color:var(--ink)}
+      .num{font-variant-numeric:tabular-nums}
+      .dim{color:var(--faint)}
+      ::selection{background:rgba(168,85,247,.45)}
+      button,input{font:inherit}
+      button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+      .glass{background:var(--glass);border:1px solid var(--border);border-radius:18px;
+        box-shadow:var(--highlight),var(--shadow);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}
+
+      /* ---------- 刊头 ---------- */
+      .masthead{max-width:1460px;margin:0 auto;padding:26px 20px 0}
+      .mast-in{display:flex;align-items:center;justify-content:space-between;gap:18px 28px;flex-wrap:wrap;padding:22px 24px}
+      .mast-main h1{margin:0;font-size:42px;font-weight:800;line-height:1.08;letter-spacing:.08em}
+      .mast-en{margin:7px 0 0;font-size:11px;font-weight:700;letter-spacing:.32em;color:var(--faint)}
+      .mast-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+      .mast-meta{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+      .mast-issue{font-size:19px;font-weight:800;letter-spacing:.06em;color:var(--accent)}
+      .mast-date{font-size:13px;color:var(--muted)}
+      .mast-sub{font-size:12.5px;color:var(--faint);letter-spacing:.12em}
+      .head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+      .theme-btn,.tool-btn{border:1px solid var(--border);background:var(--glass-2);color:var(--ink);border-radius:999px;
+        padding:8px 16px;font-size:13.5px;font-weight:700;cursor:pointer;min-height:40px;box-shadow:var(--highlight);
+        transition:background .15s,border-color .15s,transform .15s}
+      .theme-btn:hover,.tool-btn:hover{background:var(--glass-3);border-color:var(--border-strong)}
+      .fx{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+      .fx-label{color:var(--faint);font-size:12px;font-weight:700;letter-spacing:.14em}
+      .cur-switch{display:inline-flex;gap:2px;border:1px solid var(--border);background:var(--glass);border-radius:999px;padding:3px;box-shadow:var(--highlight)}
+      .cur-switch button{border:0;background:transparent;color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px;font-weight:700;
+        padding:5px 13px;border-radius:999px;cursor:pointer;min-height:32px;transition:background .15s,color .15s}
+      .cur-switch button:hover{color:var(--ink)}
+      .cur-switch button.on{background:#fff;color:#17142e}
+      :root[data-theme="light"] .cur-switch button.on{background:var(--accent-grad);color:#fff}
+      .rate-box{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+      .rate-box input{width:88px;background:var(--glass-2);border:1px solid var(--border);border-radius:999px;color:var(--ink);
+        font-variant-numeric:tabular-nums;font-size:13px;padding:5px 12px;min-height:34px}
+
+      /* ---------- 榜单 tab：玻璃胶囊容器 ---------- */
+      .tabs-row{position:sticky;top:10px;z-index:50;max-width:1460px;margin:14px auto 0;padding:0 20px}
+      .tabs-in{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;padding:9px 12px;border-radius:999px;background:var(--sticky-bg)}
+      .tabs{display:flex;gap:4px;flex-wrap:wrap}
+      .tab{border:0;background:transparent;color:var(--muted);padding:9px 18px;border-radius:999px;
+        font-size:16px;font-weight:650;cursor:pointer;display:inline-flex;align-items:baseline;gap:7px;min-height:42px;
+        transition:background .15s,color .15s}
+      .tab:hover{color:var(--ink);background:var(--glass-2)}
+      .tab .cnt{font-variant-numeric:tabular-nums;font-size:12px;color:var(--faint)}
+      .tab.on{background:#fff;color:#17142e;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+      .tab.on .cnt{color:rgba(23,20,46,.62)}
+      :root[data-theme="light"] .tab.on{background:var(--accent-grad);color:#fff}
+      :root[data-theme="light"] .tab.on .cnt{color:rgba(255,255,255,.78)}
+      .tabs-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+      .tabs-actions .tool-btn{min-height:40px}
+
+      main{max-width:1460px;margin:0 auto;padding:16px 20px 30px}
+
+      /* ---------- 能力胶囊 ---------- */
+      .ability-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;margin-bottom:12px}
+      .ability-label{font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--muted);flex:none}
+      .subtabs{display:flex;gap:8px;flex-wrap:wrap}
+      .subtabs button{border:1px solid var(--border);background:var(--glass-2);color:var(--muted);border-radius:999px;
+        padding:8px 17px;font-size:15px;font-weight:700;cursor:pointer;min-height:42px;box-shadow:var(--highlight);
+        transition:background .15s,color .15s,border-color .15s}
+      .subtabs button:hover{color:var(--ink);border-color:var(--border-strong)}
+      .subtabs button.on{background:var(--accent-grad);border-color:transparent;color:#fff;box-shadow:0 8px 22px rgba(124,93,250,.42),var(--highlight)}
+      .subtabs button .cov{font-size:11.5px;font-weight:650;opacity:.78;margin-left:5px;font-variant-numeric:tabular-nums}
+      .ability-note{margin-left:auto;color:var(--faint);font-size:12.5px}
+
+      /* ---------- 本期变动摘要 ---------- */
+      .change-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+      .change-card{text-align:left;border:1px solid var(--border);background:var(--glass);color:var(--ink);border-radius:18px;
+        padding:14px 16px;cursor:pointer;box-shadow:var(--highlight),var(--shadow);
+        backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+        transition:background .15s,border-color .15s}
+      .change-card:hover{background:var(--glass-2);border-color:var(--border-strong)}
+      .change-card .ck{display:block;font-size:11.5px;font-weight:800;letter-spacing:.18em;color:var(--accent);margin-bottom:4px}
+      .change-card .ct{display:block;font-size:15.5px;font-weight:750;line-height:1.4}
+      .change-card .cd{display:block;margin-top:3px;font-size:13px;color:var(--muted);line-height:1.5}
+
+      /* ---------- 来源行 / 榜首 ---------- */
+      .source-line{display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:13px;line-height:1.7;
+        padding:13px 16px;margin-bottom:12px}
+      .source-line .src-ic{flex:none;margin-top:2px;color:var(--accent);font-size:11px}
+      .source-line b{color:var(--ink);font-weight:700}
+      .champ{padding:18px 20px;margin-bottom:12px;display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
+      .champ .crown{font-size:11.5px;font-weight:800;letter-spacing:.24em;color:var(--amber);flex:none}
+      .champ h2{margin:0;font-size:28px;font-weight:800;line-height:1.25;flex:none}
+      .champ .c-line{flex:1 1 260px;min-width:0;color:var(--muted);font-size:14px;line-height:1.65}
+      .champ .c-stats{display:flex;gap:24px;flex-wrap:wrap;flex:none;margin-left:auto;align-items:flex-end}
+      .champ .cs{display:flex;flex-direction:column;gap:1px;white-space:nowrap}
+      .champ .cs .v{font-variant-numeric:tabular-nums;font-size:20px;font-weight:800;line-height:1.15;color:var(--ink)}
+      .champ .cs .k{font-size:11.5px;color:var(--faint);letter-spacing:.08em}
+      .champ .cs .v.gold{font-size:34px;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+      /* ---------- 顶部筛选条 ---------- */
+      .filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;margin-bottom:12px;position:relative;z-index:30}
+      .filter-label{font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--muted)}
+      .provider-picker{position:relative}
+      .provider-picker summary{list-style:none;cursor:pointer;border:1px solid var(--border);background:var(--glass-2);color:var(--ink);
+        border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;min-height:42px;display:flex;align-items:center;gap:8px;box-shadow:var(--highlight)}
+      .provider-picker summary::-webkit-details-marker{display:none}
+      .provider-picker summary .n{font-size:12px;color:var(--accent);font-variant-numeric:tabular-nums}
+      .provider-panel{position:absolute;left:0;top:calc(100% + 8px);z-index:80;width:min(340px,calc(100vw - 44px));max-height:380px;overflow:auto;
+        padding:10px;border-radius:18px;background:var(--panel-solid);border:1px solid var(--border-strong);
+        box-shadow:var(--highlight),0 24px 60px rgba(0,0,0,.42)}
+      .provider-panel .pp-note{font-size:12.5px;color:var(--faint);padding:4px 8px 8px}
+      .f-opt{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:12px;cursor:pointer;min-height:36px}
+      .f-opt:hover{background:var(--glass-2)}
+      .f-opt input{width:17px;height:17px;accent-color:#818cf8;flex:none;margin:0}
+      .f-opt .lb{flex:1;font-size:14px}
+      .f-opt .ct{font-variant-numeric:tabular-nums;font-size:12px;color:var(--faint)}
+      .pdot{width:8px;height:8px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+      .cap-box{display:flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--glass-2);border-radius:999px;
+        padding:4px 6px 4px 15px;min-height:42px;box-shadow:var(--highlight);color:var(--muted);font-size:14px;font-weight:650}
+      .cap-box input{width:86px;background:transparent;border:0;outline:0;color:var(--ink);font-variant-numeric:tabular-nums;font-size:14px;min-height:32px;padding:0}
+      .cap-box input::placeholder{color:var(--faint)}
+      .cap-unit{font-size:12px;color:var(--faint);white-space:nowrap}
+      .seg{display:inline-flex;gap:2px;border:1px solid var(--border);background:var(--glass);border-radius:999px;padding:3px;box-shadow:var(--highlight)}
+      .seg button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:700;
+        cursor:pointer;min-height:34px;transition:background .15s,color .15s}
+      .seg button:hover{color:var(--ink)}
+      .seg button.on{background:var(--accent-grad);color:#fff}
+      .fav-toggle.on{background:var(--gold-grad);color:var(--gold-ink);border-color:transparent}
+      .filter-hit{margin-left:auto;color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+      .filter-hit b{color:var(--ink);font-size:16px}
+      .clear-btn{border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:999px;padding:7px 15px;
+        font-size:13.5px;font-weight:700;cursor:pointer;min-height:40px}
+      .clear-btn:hover{color:var(--ink);border-color:var(--border-strong)}
+
+      /* ---------- 工具条（搜索 + 排序）/ 筛选标签 ---------- */
+      .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+      .tool-search{display:flex;align-items:center;gap:9px;flex:1 1 240px;max-width:380px;background:var(--glass);
+        border:1px solid var(--border);border-radius:999px;padding:0 17px;min-height:46px;color:var(--faint);
+        box-shadow:var(--highlight);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+      .tool-search:focus-within{border-color:var(--border-strong);color:var(--muted)}
+      .tool-search svg{flex:none}
+      .tool-search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);font-size:15px;min-height:44px;padding:0}
+      .tool-search input::placeholder{color:var(--faint)}
+      .sort-seg{margin-left:auto;display:inline-flex;gap:8px;flex-wrap:wrap}
+      .sort-seg button{border:1px solid var(--border);background:var(--glass);color:var(--muted);border-radius:999px;
+        padding:8px 16px;font-size:13.5px;font-weight:700;cursor:pointer;min-height:42px;white-space:nowrap;box-shadow:var(--highlight);
+        transition:background .15s,color .15s,border-color .15s}
+      .sort-seg button:hover{color:var(--ink);border-color:var(--border-strong)}
+      .sort-seg button.on{background:#fff;border-color:#fff;color:#17142e}
+      :root[data-theme="light"] .sort-seg button.on{background:var(--accent-grad);border-color:transparent;color:#fff}
+      .sort-label{font-size:12.5px;font-weight:800;color:var(--faint);letter-spacing:.14em;align-self:center;flex:none}
+      .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+      .chips:empty{margin:0}
+      .chip{display:inline-flex;align-items:center;gap:6px;background:var(--glass-2);border:1px solid var(--border-strong);
+        color:var(--ink);border-radius:999px;padding:5px 6px 5px 14px;font-size:13px;box-shadow:var(--highlight)}
+      .chip button{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;
+        width:26px;height:26px;min-height:26px;padding:0;border-radius:999px}
+      .chip button:hover{color:var(--ink);background:var(--glass-3)}
+
+      /* ---------- 成本计算器 ---------- */
+      .calc-panel{padding:16px 18px;margin-bottom:12px}
+      .calc-panel[hidden]{display:none}
+      .calc-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+      .calc-head h2{margin:0;font-size:18px;font-weight:800}
+      .calc-head .sp{flex:1}
+      .calc-input{display:flex;align-items:center;gap:8px;white-space:nowrap;border:1px solid var(--border-strong);background:var(--glass-2);
+        border-radius:999px;padding:4px 16px;min-height:46px;color:var(--muted);font-weight:650}
+      .calc-input input{width:130px;background:transparent;border:0;outline:0;color:var(--ink);font-variant-numeric:tabular-nums;
+        font-size:16px;font-weight:750;min-height:36px;padding:0}
+      .calc-quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+      .calc-quick button{border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:999px;
+        padding:6px 14px;font-size:13px;font-weight:650;cursor:pointer;min-height:36px}
+      .calc-quick button:hover,.calc-quick button.on{color:var(--ink);border-color:var(--border-strong);background:var(--glass-2)}
+      .calc-note{color:var(--muted);font-size:13.5px;line-height:1.65;margin:12px 0 0}
+      .calc-note b{color:var(--ink)}
+
+      /* ---------- 新上线区 ---------- */
+      .recent-line{display:flex;align-items:center;gap:8px;width:100%;text-align:left;color:var(--muted);
+        padding:13px 16px;font-size:14px;cursor:pointer;margin:0 0 12px}
+      .recent-line[hidden]{display:none}
+      .recent-line:hover{border-color:var(--border-strong)}
+      .recent-line b{color:var(--ink)}
+      .recent-line .rl-go{margin-left:auto;color:var(--accent);font-size:13px;font-weight:700;flex:none}
+      .new-zone{border:1px dashed var(--border-strong);border-radius:18px;padding:16px 18px;margin:0 0 12px;background:var(--glass);
+        box-shadow:var(--highlight),var(--shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+      .new-zone[hidden]{display:none}
+      .new-zone.flash{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),var(--shadow)}
+      .nz-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+      .nz-title{font-size:17px;font-weight:800;letter-spacing:.06em}
+      .nz-sub{color:var(--faint);font-size:13px}
+      .nz-card{background:var(--glass-2);border:1px solid var(--border);border-radius:16px;padding:15px 16px;box-shadow:var(--highlight)}
+      .nz-card + .nz-card{margin-top:10px}
+      .nz-warn{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--amber);
+        border:1px solid var(--border-strong);border-radius:999px;padding:3px 11px;background:var(--glass)}
+      .nz-specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 20px;margin-top:12px}
+      .nz-specs .k{font-size:12px;color:var(--faint);margin-bottom:2px}
+      .nz-specs .v{font-size:14px}
+      .nz-price{margin-top:12px;font-size:14px;color:var(--muted)}
+      .nz-price .pv{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+      .price-src{display:inline-block;font-size:11px;color:var(--muted);border:1px solid var(--border);
+        border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+
+      /* ---------- 表格 ---------- */
+      .table-shell{position:relative}
+      .table-wrap{overflow:visible}
+      thead th:first-child{border-top-left-radius:18px}
+      thead th:last-child{border-top-right-radius:18px}
+      .table-wrap.scroll-x{overflow:auto;max-height:calc(100dvh - var(--tabs-h) - 70px)}
+      table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0}
+      thead th{position:sticky;top:calc(var(--tabs-h) + 14px);z-index:6;font-size:12px;color:var(--faint);font-weight:750;letter-spacing:.08em;
+        text-align:left;padding:13px 14px;border-bottom:1px solid var(--border);background:var(--sticky-bg);
+        white-space:nowrap;user-select:none;vertical-align:top;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+      .table-wrap.scroll-x thead th{top:0}
+      thead th.sortable{cursor:pointer;color:var(--muted);transition:color .15s}
+      thead th.sortable:hover{color:var(--ink)}
+      thead th[aria-sort]{color:var(--ink)}
+      thead th .arr{font-size:10px;margin-left:3px;color:var(--accent)}
+      thead th .th-unit{display:block;font-weight:500;font-size:11px;color:var(--faint);letter-spacing:0;margin-top:1px}
+      tbody td{padding:14px;border-bottom:1px solid var(--border);vertical-align:middle}
+      tbody tr:last-child td{border-bottom:0}
+      tbody tr.mrow{cursor:pointer;transition:background .12s}
+      tbody tr.mrow:hover td{background:var(--glass)}
+      tbody tr.mrow.sel td{background:rgba(129,140,248,.14)}
+      tbody tr.mrow.flash td{background:rgba(245,158,11,.18)}
+      th.cell-rank,td.cell-rank{position:sticky;left:0;z-index:5;width:var(--rank-w);min-width:var(--rank-w);max-width:var(--rank-w)}
+      th.cell-model,td.cell-model{position:sticky;left:var(--rank-w);z-index:5;min-width:218px;max-width:258px}
+      td.cell-rank,td.cell-model{background:var(--sticky-bg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+      tbody tr.mrow:hover td.cell-rank,tbody tr.mrow:hover td.cell-model{background:var(--sticky-bg)}
+      thead th.cell-rank,thead th.cell-model{z-index:8}
+      .table-shell.can-left td.cell-model{box-shadow:14px 0 18px -12px rgba(0,0,0,.55)}
+      .rank-cell{display:flex;align-items:center;gap:7px}
+      .medal,.rank-n{width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none;
+        font-variant-numeric:tabular-nums;font-weight:800;font-size:16px;color:var(--ink);
+        background:var(--glass-2);border:1px solid var(--border-strong);box-shadow:var(--highlight)}
+      .medal.g1{background:var(--gold-grad);border-color:transparent;color:var(--gold-ink);font-size:18px;box-shadow:0 8px 20px rgba(245,158,11,.38)}
+      .medal.g2{background:linear-gradient(135deg,rgba(255,255,255,.42),rgba(255,255,255,.14));color:var(--ink)}
+      .medal.g3{background:linear-gradient(135deg,rgba(217,119,66,.5),rgba(217,119,66,.18));color:var(--ink)}
+      .rank-none{font-size:11.5px;font-weight:700;color:var(--faint);border:1px dashed var(--border-strong);
+        border-radius:999px;padding:4px 10px;white-space:nowrap}
+      .delta{font-variant-numeric:tabular-nums;font-size:11.5px;font-weight:750}
+      .delta.up{color:var(--green)} .delta.dn{color:var(--red)} .delta.eq{color:var(--faint)}
+      .delta.new{color:var(--amber);font-weight:800;font-size:10.5px;letter-spacing:.06em}
+      .m-name{font-weight:750;font-size:16.5px;line-height:1.32;display:flex;align-items:center;gap:7px;color:var(--ink)}
+      .star-btn{flex:none;width:32px;height:32px;min-height:32px;border-radius:999px;cursor:pointer;border:0;background:transparent;
+        color:var(--faint);font-size:19px;line-height:1;padding:0;transition:color .15s,background .15s}
+      .star-btn:hover{color:var(--amber);background:var(--glass-2)}
+      .star-btn.on{color:#f59e0b}
+      .expand-btn{flex:none;margin-left:auto;width:28px;height:28px;min-height:28px;border-radius:999px;cursor:pointer;
+        border:1px solid var(--border);background:var(--glass);color:var(--muted);
+        font-size:12px;line-height:1;padding:0;transition:transform .15s,color .15s,border-color .15s}
+      tr.mrow:hover .expand-btn{color:var(--ink);border-color:var(--border-strong)}
+      .expand-btn.open{transform:rotate(180deg);color:var(--ink);border-color:var(--border-strong)}
+      .m-meta{display:flex;gap:8px;align-items:center;margin-top:5px;flex-wrap:wrap}
+      .ptag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+      .effort{font-family:var(--mono);font-size:11.5px;color:var(--muted);border:1px solid var(--border);
+        border-radius:999px;padding:1px 8px;background:var(--glass)}
+      .newtag{font-size:10.5px;font-weight:800;letter-spacing:.07em;color:var(--amber);
+        border:1px solid var(--border-strong);background:var(--glass-2);border-radius:999px;padding:1px 8px}
+      .opentag{font-size:11px;font-weight:700;color:var(--green);background:var(--glass);
+        border:1px solid var(--border);border-radius:999px;padding:1px 8px}
+      .score-cell{min-width:148px;max-width:178px}
+      .score-v{font-variant-numeric:tabular-nums;font-size:29px;font-weight:800;line-height:1.08;color:var(--ink);letter-spacing:-.01em}
+      .score-v .err{font-size:12.5px;color:var(--faint);font-weight:550}
+      .score-none{font-size:13px;color:var(--amber);font-weight:700}
+      .score-sub{display:block;margin-top:3px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+      .scorebar{height:6px;border-radius:999px;background:var(--glass-3);margin-top:8px;overflow:hidden}
+      .scorebar i{display:block;height:100%;border-radius:999px;background:var(--accent-grad)}
+      tr.leader-row .scorebar i{background:var(--gold-grad)}
+      .price-v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:15px;font-weight:700;white-space:nowrap;color:var(--ink)}
+      .price-sub{display:block;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;color:var(--faint);margin-top:2px;white-space:nowrap}
+      .price-badge{display:inline-block;font-size:11px;color:var(--amber);border:1px solid var(--border-strong);
+        border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px;white-space:nowrap;background:var(--glass)}
+      .split-cell{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px;line-height:1.6;white-space:nowrap}
+      .split-cell .sl{display:flex;gap:7px;align-items:baseline}
+      .split-cell .sk{font-family:var(--sans);color:var(--faint);font-size:11.5px;min-width:36px}
+      .split-cell .sv{color:var(--ink)}
+      .split-cell .sv.na{color:var(--faint)}
+      .split-cell .scny{color:var(--faint);font-size:11.5px}
+      .split-cell .price-badge{margin:4px 0 0}
+      .cell-main{font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap;color:var(--ink)}
+      .val-v{color:var(--accent);font-weight:800}
+      .cell-sub{display:block;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+      .cmp-btn{border:1px solid var(--border-strong);background:var(--glass-2);color:var(--muted);border-radius:999px;
+        padding:8px 16px;font-size:13px;font-weight:750;cursor:pointer;min-height:38px;white-space:nowrap;box-shadow:var(--highlight);
+        transition:background .15s,color .15s,border-color .15s}
+      .cmp-btn:hover{color:var(--ink)}
+      .cmp-btn.on{background:var(--accent-grad);border-color:transparent;color:#fff}
+      td.cell-cmp{width:104px;min-width:104px}
+      .detail-row td{background:var(--glass);padding:18px}
+      .detail-inner{position:sticky;left:16px;width:max(520px,min(980px,calc(100vw - 120px)))}
+      .detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px 24px}
+      .detail-grid .k{font-size:12px;color:var(--faint);margin-bottom:2px}
+      .detail-grid .v{font-variant-numeric:tabular-nums;font-size:14.5px;word-break:break-word;color:var(--ink)}
+      .tie-note{margin-top:12px;font-size:13.5px;color:var(--amber);line-height:1.65}
+      .empty{padding:46px 20px;text-align:center;color:var(--muted)}
+      .empty h3{margin:0 0 8px;color:var(--ink);font-size:18px}
+      .empty .relax-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+      .empty .relax-row button{border:1px solid var(--border-strong);background:var(--glass-2);color:var(--ink);border-radius:999px;
+        padding:8px 16px;font-size:13.5px;font-weight:700;cursor:pointer;min-height:40px}
+      .count-line{color:var(--faint);font-size:13px;margin:12px 2px 0;line-height:1.65}
+
+      /* ---------- 对比托盘 / 浮层 ---------- */
+      .tray[hidden]{display:none}
+      .tray{position:fixed;left:50%;transform:translateX(-50%);
+        bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:90;
+        max-width:min(940px,calc(100vw - 20px));width:max-content;border-radius:20px;
+        background:var(--panel-solid);border:1px solid var(--border-strong);box-shadow:var(--highlight),0 24px 60px rgba(0,0,0,.45);
+        padding:11px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+      .tray .t-label{font-size:13.5px;color:var(--muted);white-space:nowrap}
+      .tray .t-hint{font-size:13px;color:var(--faint)}
+      #trayChips{display:contents}
+      .tray .t-chip{display:inline-flex;align-items:center;gap:6px;background:var(--glass-2);border:1px solid var(--border);
+        border-radius:999px;padding:5px 5px 5px 13px;font-size:13px;max-width:190px;color:var(--ink)}
+      .tray .t-chip .tn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .tray .t-chip button{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:15px;
+        width:26px;height:26px;min-height:26px;padding:0;border-radius:999px;flex:none}
+      .tray .t-chip button:hover{color:var(--ink);background:var(--glass-3)}
+      .btn{border:0;border-radius:999px;padding:9px 20px;font-size:14px;font-weight:800;cursor:pointer;min-height:42px}
+      .btn-primary{background:var(--accent-grad);color:#fff;box-shadow:0 8px 22px rgba(124,93,250,.4)}
+      .btn-primary.dim-btn{opacity:.45}
+      .btn-ghost{background:var(--glass-2);border:1px solid var(--border);color:var(--muted)}
+      .btn-ghost:hover{color:var(--ink);border-color:var(--border-strong)}
+      .tray .t-msg{color:var(--amber);font-size:13px}
+      .tray .t-msg:empty{display:none}
+      .compare-view{display:none;position:fixed;inset:0;z-index:100;background:var(--overlay);padding:20px;
+        backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+      .compare-view.show{display:flex;align-items:flex-start;justify-content:center}
+      .cmp-panel{background:var(--panel-solid);border:1px solid var(--border-strong);border-radius:20px;width:100%;max-width:1180px;
+        max-height:100%;overflow-y:auto;box-shadow:var(--highlight),0 28px 80px rgba(0,0,0,.5)}
+      .cmp-head{position:sticky;top:0;z-index:2;background:var(--panel-solid);
+        display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px 13px;border-bottom:1px solid var(--border)}
+      .cmp-head h2{margin:0;font-size:21px;font-weight:800}
+      .cmp-head .sp{flex:1}
+      .cmp-grid{display:grid;gap:10px;padding:14px 18px 6px}
+      .cmp-row{display:grid;gap:10px;align-items:stretch}
+      .cmp-cellbox{background:var(--glass);border:1px solid var(--border);border-radius:14px;padding:12px 14px;min-width:0}
+      .cmp-cellbox .k{font-size:12px;color:var(--faint)}
+      .cmp-cellbox .v{font-variant-numeric:tabular-nums;font-size:16px;font-weight:700;margin-top:2px;word-break:break-word;color:var(--ink)}
+      .cmp-cellbox.best{border-color:rgba(245,158,11,.65);background:rgba(245,158,11,.12)}
+      .cmp-cellbox.best .v{color:var(--amber)}
+      .cmp-modelhead{background:var(--glass-2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;min-width:0}
+      .cmp-modelhead .mn{font-weight:800;font-size:15.5px;line-height:1.3;word-break:break-word;color:var(--ink)}
+      .mini-bar{height:6px;border-radius:999px;background:var(--glass-3);margin-top:8px;overflow:hidden}
+      .mini-bar i{display:block;height:100%;background:var(--accent-grad)}
+      #copyMsg{padding:0 18px 16px}
+
+      /* ---------- 散点图 / 分享图 ---------- */
+      .scatter-panel{max-width:1040px}
+      .scatter-body{padding:12px 18px 16px}
+      .scatter-body svg{display:block;width:100%}
+      .scatter-note{color:var(--muted);font-size:13px;line-height:1.7;margin:10px 2px 0}
+      .scatter-legend{display:flex;gap:6px 16px;flex-wrap:wrap;margin:12px 2px 0;font-size:12.5px;color:var(--muted)}
+      .scatter-legend .lg{display:inline-flex;align-items:center;gap:6px}
+      .pt{cursor:pointer}
+      .pt-label{font-size:12px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--panel-solid);stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
+      .pt .pt-label{opacity:0;transition:opacity .12s}
+      .pt.always .pt-label,.pt.show .pt-label,.pt:hover .pt-label{opacity:1}
+      .share-panel{max-width:620px}
+      .share-body{padding:16px 18px 18px;text-align:center}
+      .share-body img{width:min(520px,100%);height:auto;border-radius:18px;border:1px solid var(--border-strong);box-shadow:var(--shadow)}
+      .share-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+      .share-actions a{display:inline-flex;align-items:center;text-decoration:none}
+      .share-note{color:var(--faint);font-size:13px;margin:12px 0 0}
+
+      footer{max-width:1460px;margin:0 auto 8px;padding:0 20px;color:var(--muted);font-size:13.5px;line-height:1.8}
+      .footer-in{padding:20px 22px}
+      footer h3{color:var(--ink);font-size:16px;letter-spacing:.08em;margin:0 0 8px}
+      footer p{margin:6px 0}
+
+      @media (prefers-reduced-motion:reduce){
+        *{transition:none!important;scroll-behavior:auto!important}
+      }
+      @media (max-width:1080px){
+        .change-strip{grid-template-columns:1fr}
+        .ability-note{margin-left:0;flex-basis:100%}
+      }
+      @media (max-width:820px){
+        .masthead{padding:14px 12px 0}
+        .mast-in{padding:18px}
+        .mast-main h1{font-size:32px}
+        .mast-en{font-size:9.5px;letter-spacing:.24em}
+        .mast-side{align-items:flex-start;width:100%}
+        .mast-meta{justify-content:flex-start}
+        .mast-sub{display:none}
+        .head-actions{justify-content:flex-start}
+        .fx-label{display:none}
+        .tabs-row{top:8px;padding:0 12px;margin-top:10px}
+        .tabs-in{border-radius:20px;padding:8px}
+        .tab{padding:8px 13px;font-size:15px}
+        .tabs-actions{margin-left:0;width:100%}
+        .tabs-actions .tool-btn{flex:1}
+        main{padding:12px 12px 26px}
+        .ability-row{padding:13px 14px}
+        .subtabs button{padding:8px 14px;font-size:14.5px}
+        .champ{padding:16px}
+        .champ h2{font-size:24px}
+        .champ .c-line{flex-basis:100%}
+        .champ .c-stats{margin-left:0;flex:1 1 100%;max-width:100%;gap:10px 20px}
+        .champ .cs .v{font-size:17px}
+        .champ .cs .v.gold{font-size:29px}
+        .filter-bar{padding:12px}
+        .filter-hit{margin-left:0}
+        .provider-panel{position:fixed;left:12px;right:12px;top:auto;width:auto;max-height:56dvh}
+        .tool-search{max-width:none;flex-basis:100%}
+        .sort-seg{margin-left:0;flex:1 1 100%;width:100%}
+        .sort-seg button{flex:1;padding:8px 2px;font-size:13px}
+        .calc-input{width:100%}
+        .calc-input input{flex:1;width:auto;min-width:0}
+        .scatter-body{padding:10px 10px 14px}
+        /* 表格 -> 玻璃卡片 */
+        .table-wrap{background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible}
+        .table-wrap.scroll-x{overflow:visible;max-height:none}
+        table,thead,tbody,tr,td{display:block;width:100%}
+        table{min-width:0}
+        thead{display:none}
+        tbody tr.mrow{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;
+          background:var(--glass);border:1px solid var(--border);border-radius:18px;
+          margin-bottom:10px;padding:13px 14px;box-shadow:var(--highlight),var(--shadow);
+          backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}
+        tbody tr.mrow td{border:0;padding:5px 0;display:flex;align-items:center;justify-content:space-between;gap:14px;background:transparent;grid-column:1/-1}
+        tbody tr.mrow:hover td,tbody tr.mrow.sel td{background:transparent}
+        tbody tr.mrow td::before{content:attr(data-label);font-size:12.5px;color:var(--faint);flex:none}
+        tbody tr.mrow td.cell-rank{grid-column:1;justify-content:flex-start;position:static;width:auto;min-width:0;max-width:none;background:transparent;backdrop-filter:none}
+        tbody tr.mrow td.cell-model{display:block;grid-column:2;position:static;min-width:0;max-width:none;background:transparent;backdrop-filter:none}
+        tbody tr.mrow td.cell-rank::before,tbody tr.mrow td.cell-model::before{display:none}
+        tbody tr.mrow td.cell-cmp{justify-content:flex-start;width:auto;min-width:0}
+        tbody tr.mrow td.cell-cmp::before{display:none}
+        .cmp-btn{min-height:40px;padding:8px 18px}
+        .split-cell{text-align:right}
+        .split-cell .sl{justify-content:flex-end}
+        .score-cell{min-width:0;max-width:none;flex:1;text-align:right}
+        .score-cell .score-v{font-size:25px}
+        .score-sub{white-space:normal}
+        tbody tr.detail-row{margin:-4px 0 10px}
+        tbody tr.detail-row td{display:block;background:var(--glass);border:1px solid var(--border);border-radius:18px}
+        tbody tr.detail-row td::before{display:none}
+        .detail-inner{position:static;width:auto}
+        .compare-view{padding:10px}
+        .cmp-grid{padding:12px 12px 4px;gap:7px}
+        .cmp-row{gap:7px}
+        .cmp-cellbox,.cmp-modelhead{padding:9px 10px;border-radius:12px}
+        .cmp-cellbox .v{font-size:13.5px}
+        .cmp-modelhead .mn{font-size:13px}
+        footer{padding:0 12px 8px}
+        .footer-in{padding:17px}
+      }
+      @media print{
+        body{background:#fff;color:#111;padding:0}
+        body::before,.tabs-row,.ability-row,.change-strip,.filter-bar,.toolbar,.chips,.calc-panel,.tray,.compare-view,.recent-line{display:none!important}
+        .glass,.table-wrap,.champ,.source-line{box-shadow:none;backdrop-filter:none;background:#fff;border-color:#ccc}
+        thead th,td.cell-rank,td.cell-model{position:static;background:#fff}
+      }
+    </style>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="mast-in glass">
+        <div class="mast-main">
+          <h1>模型排行</h1>
+          <p class="mast-en">MODEL RANKINGS — ABILITY INDEX</p>
+        </div>
+        <div class="mast-side">
+          <div class="mast-meta">
+            <span class="mast-issue">2026.12.20 期</span>
+            <span class="mast-date">数据截至 2026 年 12 月 20 日</span>
+            <span class="mast-sub">语言 · 视频 · 图片 · 语音</span>
+          </div>
+          <div class="head-actions">
+            <button class="theme-btn" id="themeBtn" type="button" aria-pressed="false">☀ 浅色</button>
+            <div class="fx">
+              <span class="fx-label">计价货币</span>
+              <div class="cur-switch" role="group" aria-label="货币切换">
+                <button id="curUsd" class="on" type="button">$ USD</button>
+                <button id="curCny" class="cny" type="button">¥ CNY</button>
+              </div>
+              <label class="rate-box">汇率 1 USD =
+                <input id="rateInput" class="num" type="number" step="0.0001" min="0.01" value="6.7060" aria-label="美元兑人民币汇率" />
+                CNY
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="tabs-row" id="tabsRow">
+      <div class="tabs-in glass">
+        <nav class="tabs" id="tabs" aria-label="榜单切换"></nav>
+        <div class="tabs-actions">
+          <button class="tool-btn" id="calcBtn" type="button" aria-expanded="false">成本计算器</button>
+          <button class="tool-btn" id="scatterBtn" type="button" title="分数 vs 代表价散点图（价格为对数轴）">散点图</button>
+          <button class="tool-btn" id="shareBtn" type="button">分享图</button>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <section class="ability-row glass" aria-label="按能力排行">
+        <span class="ability-label">按能力排行</span>
+        <div class="subtabs" id="subtabs" role="group" aria-label="能力榜切换"></div>
+        <span class="ability-note" id="abilityNote"></span>
+      </section>
+
+      <section class="change-strip" id="changeStrip" aria-label="本期变动摘要"></section>
+
+      <div class="source-line glass" id="sourceLine"></div>
+      <button class="recent-line glass" id="recentLine" type="button" hidden></button>
+      <section class="new-zone" id="newZone" hidden aria-label="新上线模型"></section>
+      <section class="champ glass" id="champ"></section>
+
+      <section class="filter-bar glass" id="filters" aria-label="筛选条件"></section>
+
+      <div class="toolbar" id="toolbar">
+        <label class="tool-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="fSearch" type="search" placeholder="搜索模型或提供商…" aria-label="搜索模型或提供商" /></label>
+        <div class="sort-seg" id="sortSeg" role="group" aria-label="排序方式">
+          <span class="sort-label">排序</span>
+          <button type="button" data-sort-opt="score" class="on" aria-pressed="true">按分数</button>
+          <button type="button" data-sort-opt="value" aria-pressed="false" title="性价比指数 0–100：能力分占四成、价格占六成（价格按对数归一），越高越划算">性价比</button>
+          <button type="button" data-sort-opt="price" aria-pressed="false" title="按代表价从低到高，无价排末尾">价格低→高</button>
+          <button type="button" data-sort-opt="rel" aria-pressed="false">最新发布</button>
+        </div>
+      </div>
+      <div class="chips" id="activeChips"></div>
+
+      <section class="calc-panel glass" id="calcPanel" hidden aria-label="成本计算器"></section>
+
+      <div class="table-shell" id="tableShell">
+        <div class="table-wrap glass" id="tableWrap">
+          <table id="boardTable">
+            <thead id="thead"></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+          <div class="empty" id="emptyState" hidden></div>
+        </div>
+      </div>
+      <p class="count-line" id="countLine"></p>
+    </main>
+
+    <footer>
+      <div class="footer-in glass">
+      <h3>数据来源与口径</h3>
+      <p>语言榜：<a href="https://www.benchleader.com/leaderboards/quality" target="_blank" rel="noopener">BenchLeader Index</a>（每小时重建；50 分为参评模型平均水平，15 分为一个标准差），2026-12-20 抓取（BenchLeader 数据为 2026-12-20 重建版），每模型取最佳配置、名次 ≤49 共 50 个，与上期为同一批模型、无新进无掉榜。混合价按 3 个输入 token 配 1 个输出 token 计算。输入价 / 输出价 / 缓存价（缓存输入价）取自 BenchLeader 模型页：本期逐个新核前列与子榜前五持有者共 19 个，其余 31 个的误差、速度、分项分与价格沿用上期核对值（行内「价格来源」日期可分辨），核实不到的一律标「未公布」，不推算、不编造：Muse Wonder Full 与 Muse Spark (Apr 2026) 无按 token 标价，GPT-5.4 Pro 与 GPT-5 Pro 未公布缓存价。个别口径见行详情：DeepSeek V4.1 Flash 两行为高峰价（低谷价为一半），Qwen4 Max 与 Step 5 的价格备注注明了另一套价，GPT-5 Pro 的测评数据为 2025-11-06、已陈旧；Gemini 3.8 Flash 现行首发价 $0.75/$3.75/缓存 $0.075 至 12-31、之后翻倍（混合价 $3.00），本页按现行价。本期变化：榜首三名不变，Claude Fable 5.2 以 86.3 居第一，GPT-6.3 Astra（xhigh）82.9 第二，Gemini 4 Neon（high）82.3 第三；昨日新进第四的 <b>Gemini Helium</b> 由 81.5 跌至 76.2（−5.3）、并列第 8，推理分 81→78 退出推理子榜前五，价格不变（混合价 $3.00、速度 247 tok/s），GPT-6.2 Astra 78.7 升至第四、Claude Opus 5.5 78.6 进入前五。其余模型分数变动均在 ±0.2 内，已核价格无 ≥10% 变动。语言榜 Hydra 1 Flash（12-16 发布）仍无 BenchLeader Index，未收录。</p>
+      <p>视频榜：<a href="https://artificialanalysis.ai/video/leaderboard/text-to-video" target="_blank" rel="noopener">Artificial Analysis 视频竞技场</a> AA-Video-T2V / I2V v2.1（带音频，盲测 Elo，Kling 3.0 1080p Pro 锚定 1000 分）与 AA-Video-Editing v1.2（编辑 Elo，共 16 条），2026-12-20 直接抓取 AA 榜单，收录文生榜前 19 名加锚点与 Veo 3.1，另加编辑榜独有 8 个模型，共 29 行，编辑榜 16 条全部收录。价格按 480p / 720p / 1080p 三档列示（每秒价、文生视频、无视频输入），取自各家官方定价页或官方渠道价，每行标注来源与日期；本期以 AA 列示价逐行对照上期，未见 ≥10% 调价，官方定价页未逐家重开。官方档位与三档不一致的按实情标注、对应档标「未公布」、实际档位写在行详情里：如 Muse Video 2 仅 720p 一档，Agnes Video 3.0 Preview 与 MAGI-2 仅 1080p，MiniMax H3 为 768P / 2K，Utopai X 只公布积分价，Hyperflow H3 三档价未公布。最长时长为单次生成上限（官方文档/定价页核对），续接延长不计入、见行详情特性；官方未公布的标「—」。本期变化：文生 / 图生 / 编辑三榜分数、误差、名次与价格与上期完全一致，文生第一 Muse Video 2 (720p) 1260±13，图生 HappyWan 与 PixVerse V7 同为 1186 并列最高档，编辑第一 Muse Video 2 (720p) 1255±11。新上线区：Kling 4.5 Preview（12-14 发布）与 Dreamina Seedance 2.6（12-16 发布）今日复核仍无 AA 评分；Seedance 2.6 已于 12-18 开放 BytePlus API，刊例为 720p $0.253 / 1080p $0.622 / 4K $1.011 每秒（Flash 720p $0.102 / 1080p $0.204），无 480p。收录口径：文生前 19 + 锚点 + Veo 3.1 + 编辑榜独有 8 个 = 29 行；Bach 1.0 Pro（图生 1151±13、编辑 1210±10）、Wan 2.7、Aleph 2.0 等无文生分的模型已收录，在文生子榜排末尾标「无评分」。</p>
+      <p>图片榜：<a href="https://artificialanalysis.ai/image/leaderboard/text-to-image" target="_blank" rel="noopener">Artificial Analysis 图片竞技场</a> AA-Image-T2I / Editing v2.1（盲测 Elo，FLUX.2 [dev] 锚定 1000 分），2026-12-20 直接抓取；价格为 AA 列示的每千张价换算为每张（文生口径），Ming-Image-0.2-Design 价格 AA 仍列示 Coming soon，标「—」。本期变化：文生 / 编辑两榜分数、名次与价格与上期完全一致，文生图榜首 GPT Image 2.6 Sunburst 1266±13，编辑榜首 MAI-Image-2.7 1218；GPT Image 2.5 Flare 与 Nano Banana 3 文生图同为 1213（同分按误差小者在前，Flare 第四、Nano Banana 3 第五）。Canva Craft、Ming-Image-0.2-Design 无编辑分，在编辑子榜排末尾标「无评分」。完整性扫查：Muse Image 2（12-16 发布）与 Hy Image 3.5 正式版（12-17 发布）仍未进入 AA 文生/编辑榜（榜上只有一代 Muse Image 与 HunyuanImage 3.5 Preview，分数不借用），本期未收录，待 AA 出分后补入。</p>
+      <p>语音榜：<a href="https://artificialanalysis.ai/text-to-speech/leaderboard/provider-voice" target="_blank" rel="noopener">Artificial Analysis 语音竞技场</a> Provider Voice 榜（盲听 Elo），克隆分为 <a href="https://artificialanalysis.ai/text-to-speech/leaderboard/controlled-voice" target="_blank" rel="noopener">Controlled Voice 榜</a>（同一组克隆音色，英文综合榜），2026-12-20 直接抓取（Elo 为活分）；价格为 AA 列示的每百万字符价，本期逐行核对无变动。本期变化：盲听 / 克隆 / 音频创作三榜分数、误差、名次与上期完全一致。盲听榜首 Qwen-Audio-3.1-TTS-Plus 1360±18，Fish Audio S3 Pro 1342±18 第三、Eleven v4 1342±13 第四（同分，AA 排序 Fish 在前），StepAudio 3 TTS 1310±14 第五。克隆榜第一 QwenAudio4-TTS-Preview 1263±17（只在克隆子榜居首、无盲听分；阿里官方未公布其 API 与价格，AA 列示 $19.31/百万字符未核实、本页不采用，价格标「未公布」），MOSS-TTS-2.0-Pro-Preview 1248±17 第二，Qwen-Audio-3.1-TTS-Plus 1217±15 第三，字节 Seed TTS 3.0 1215±17 第四（统计并列；价格 AA 列示 $20/百万字符，国内火山引擎 1.5 元/万计费字符）。收录口径说明：克隆榜 AA 第 5–7 名 HeyGen Voice 1189、HeyGen Voice Turbo 1189、Qwen-Audio-3.1-TTS-Flash 1188 本期未收录，克隆子榜名次为本页收录行内名次。字节 <b>Seed Audio 1.5</b>（2026-11-30）是一体化音频创作模型，不是纯 TTS：AA 盲听/克隆/音乐三榜均无此模型，不编分数，只在音频创作榜末尾标无评分并保留新上线区卡片（OpenRouter 分销价 $0.15/分钟起，官方刊例未公布）。音频创作子榜按 <a href="https://artificialanalysis.ai/music/leaderboard/vocals" target="_blank" rel="noopener">AA-Music-Vocal v1.1 人声榜</a> Elo 排名（2026-12-20 实抓，人声榜共 16 个全收录，MiniMax Music 3.0 锚定 1000）：<b>Mureka V9.6</b>（12-19 新进即登顶）1166±18 仍居第一，ACE Music v1 1155±16 第二，Suno v6 1148±15 第三；Mureka V9.6 官方 API 价格本期已公布（自备歌词 $0.15/首、提示词生成 $0.50/首），代表价按 $0.15/首计，发布日期仍未核实到。<a href="https://artificialanalysis.ai/music/leaderboard/instrumental" target="_blank" rel="noopener">器乐榜</a>分只进详情/对比（Suno v6 1145 第一、Mureka V9.6 1144 第二），器乐榜独有的 Stable Audio 系列、Lyria 2、MusicGen 未收录；Udio 未进入 AA 音乐两榜。代表价为 $/首：官方 API 价优先，按分钟计费按 3 分钟一首折算，fal 第三方价就地标注，订阅制无公开 API 价标未公布；性价比/散点图只用有代表价者。语音 tab 计数 35 = 语音合成 18 + 音频创作 17。Muse Realtime Voice（约 12-17 开放 API）为语音到语音模型、无 Provider Voice 评分，未收录。</p>
+      <p>汇率：1 USD = 6.7060 CNY（人民币兑美元中间价，2026-12-18 中国外汇交易中心公告；2026-12-19、12-20 为周末、无新中间价，沿用最近工作日，可在页顶修改）。人民币小额价格保留更多小数位，避免图片等低价模型显示成同一价；美元模式下附约合人民币。</p>
+      <p>语言能力榜：综合 / 代码 / 推理 / 数学 / 写作 / Agent 六个能力榜分别排名。代码、推理、数学、Agent 分为 BenchLeader 各模型页对应配置的分类分（Coding / Reasoning / Maths / Agents &amp; tools，页面显示为整数；50 分为参评模型平均水平），覆盖率分别为代码 47/50、推理 49/50、数学 31/50、Agent 44/50；本期逐个新核 19 个模型（前列与子榜前五持有者），其余 31 个分项分沿用上期抓取值，BenchLeader 每小时重建、可能已有小幅漂移。BenchLeader 没有独立的「写作」分类，写作榜采用其 Human preference（人类偏好）分类分作代理（覆盖 19/50，以 Arena Text 人类偏好为主，不等同于纯写作评测），请结合行详情判断。抓不到分项分的模型标「未公布」并排在有分者之后，不推算、不编分；同分并列，次序再按综合指数。性价比、榜首、散点图与对比口径随当前能力榜；能力条按当前能力分相对榜首的比例绘制。本期子榜榜首：代码 86 三方并列（Claude Fable 5.2 / GPT-6.2 Astra / Claude Opus 5.5）、推理 Claude Fable 5.2 · 86、数学 GPT-6 Astra · 86、写作代理 Claude Fable 5 · 77、Agent Claude Fable 5.2 · 100；推理子榜前五本期有变（Gemini Helium 推理 81→78 退出前五，GPT-6.2 Astra 79 进入）。</p>
+      <p>说明：排名旁的 ↑n / ↓n / — / NEW 为相对基准期对应（子）榜名次的变化，NEW 表示本期新进收录。视频（文生视频 / 图生视频 / 视频编辑）、图片（文生图 / 图片编辑）、语音（盲听 / 声音克隆 / 音频创作）三榜各有子榜、分别按该维度分数排名，性价比、榜首与对比口径随当前子榜；同分按误差小者在前（无误差字段的保持数据顺序，图生榜首 PixVerse V7 与 HappyWan 同为 1186 并列最高档），无当前子榜评分的模型排末尾并标「无评分」。涨跌基准：各榜及子榜均相对 2026-12-19 期对应（子）榜名次，本期新进收录的行标 NEW。切榜会记住各榜上次看的子榜。散点图为当前（子）榜分数对代表价（对数轴，货币与汇率跟随页顶设置），无价或无当前子榜评分的模型不入图并在图内注明。顶部筛选只保留提供商（多选，组内为「或」）、价格上限、开源/闭源与收藏，组间为「与」，已选条件以标签呈现可逐个移除，筛选状态写入页面链接的 hash。页面只有三层控制、互不自动联动：能力胶囊决定按什么能力分排行，排序胶囊（分数 / 性价比 / 价格低→高 / 最新发布）只改顺序，筛选条只决定显示谁；点任何一层不会自动改动另外两层（切换榜单或能力时排序回到「分数」除外）。性价比为 0–100 指数：先把当前能力分与代表价各自在本榜有价有分的模型中归一到 0–100（价格取对数、翻倍等距，便宜者价格分高），再按分数四成、价格六成合成，越高越划算；直接用分数除以价格时，价格跨度达数百倍而分数只差三成，顺序几乎与纯价格排序相同，故不用相除。筛选不改变指数。成本计算器按代表价估算月成本（语言为 3 输入 : 1 输出混合价，视频为代表价、不同分辨率档见三档价，音频创作按 $/首代表价），未公布价无法估算月成本。收藏与主题选择随链接 hash 保存；分享图按当前榜单、当前能力分数与当前筛选生成分数前十名 PNG，与当前排序无关。分数带 ± 的为误差范围，误差重叠的模型质量视为打平，排名先后不代表真实差距；本页为快照，不实时更新，价格与排名请以来源页面为准。</p>
+      </div>
+    </footer>
+
+    <section class="compare-view" id="compareView" aria-label="模型对比" role="dialog" aria-modal="true">
+      <div class="cmp-panel" id="cmpPanel">
+        <div class="cmp-head">
+          <h2>模型对比</h2>
+          <span class="dim" id="cmpSub"></span>
+          <span class="sp"></span>
+          <button class="btn btn-ghost" id="copyCmp" type="button">复制对比为文字</button>
+          <button class="btn btn-ghost" id="closeCmp" type="button">关闭 ✕</button>
+        </div>
+        <div class="cmp-grid" id="cmpGrid"></div>
+        <p class="count-line" id="copyMsg"></p>
+      </div>
+    </section>
+
+    <section class="compare-view" id="scatterView" aria-label="散点图" role="dialog" aria-modal="true">
+      <div class="cmp-panel scatter-panel" id="scatterPanel">
+        <div class="cmp-head">
+          <h2 id="scatterTitle">散点图</h2>
+          <span class="dim" id="scatterSub"></span>
+          <span class="sp"></span>
+          <div class="cur-switch" role="group" aria-label="散点图货币切换">
+            <button id="scatterUsd" type="button">$ USD</button>
+            <button id="scatterCny" type="button">¥ CNY</button>
+          </div>
+          <button class="btn btn-ghost" id="closeScatter" type="button">关闭 ✕</button>
+        </div>
+        <div class="scatter-body" id="scatterBody"></div>
+      </div>
+    </section>
+
+    <section class="compare-view" id="shareView" aria-label="分享图" role="dialog" aria-modal="true">
+      <div class="cmp-panel share-panel" id="sharePanel">
+        <div class="cmp-head">
+          <h2>分享图</h2>
+          <span class="dim" id="shareSub"></span>
+          <span class="sp"></span>
+          <button class="btn btn-ghost" id="closeShare" type="button">关闭 ✕</button>
+        </div>
+        <div class="share-body">
+          <img id="shareImg" alt="当前榜单前十分享图预览" />
+          <div class="share-actions">
+            <a class="btn btn-primary" id="shareDownload" href="#" download="模型排行-2026.12.20.png">下载 PNG</a>
+            <button class="btn btn-ghost" id="shareRegen" type="button">重新生成</button>
+          </div>
+          <p class="share-note">按当前榜单、当前能力分数与当前筛选生成分数前十名（与当前排序无关）；无评分模型不入图。</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="tray" id="tray" hidden>
+      <span class="t-label">已选对比 <b class="num" id="trayCount">0</b>/5</span>
+      <span id="trayChips"></span>
+      <span class="t-msg" id="trayMsg"></span>
+      <button class="btn btn-ghost" id="trayClear" type="button">清空</button>
+      <button class="btn btn-primary dim-btn" id="trayGo" type="button">开始对比</button>
+    </div>
+
+
+<script>
+"use strict";
+/* ============ 快照数据（2026-12-20 采集，来源见页脚） ============ */
+var PROVIDER_COLORS = {
+  "Anthropic":"#b07a5b","OpenAI":"#6f9a84","Google":"#6d8fb8","Meta":"#7a82a8","PixVerse":"#b87d8f",
+  "Moonshot AI":"#a87d9b","MiniMax":"#b06a64","Zhipu AI":"#7ba08a","Alibaba":"#bf8a5e",
+  "DeepSeek":"#5f8fb0","Tencent":"#7d9b76","SpaceXAI":"#8b95a3","StepFun":"#b3a05e",
+  "Microsoft AI":"#7d9bb8","Black Forest Labs":"#9aa0a8","Kling AI":"#6f9a94",
+  "ByteDance":"#9b7fa8","Ant Group":"#bfa05e","ElevenLabs":"#a8a29a","Fish Audio":"#6f9aa8",
+  "SpeechifyAI":"#93a86f","Cartesia":"#9b8fb8","Inworld":"#b88a94","Kokoro":"#bfb06e",
+  "Sand.ai":"#94a0ae","ACE Studio":"#a89a6f","Suno":"#b88a6f","Mureka":"#8fae7d","Migu":"#7d9bb8","Sonauto":"#a88fb0","HeyGen":"#8288b0","Pika":"#b88a84","Utopai Studios":"#a3adb8",
+  "Agnes AI":"#7fa89b","Video Rebirth":"#8a93b8","Skywork AI":"#7d9fb8","Pruna AI":"#a894b8","Canva":"#6f9ab0","Smallest.ai":"#a3b87d","Mistral AI":"#bf7d52","MOSS AI":"#7fae8f","Runway":"#b06a7d"
+};
+function pcolor(p){ return PROVIDER_COLORS[p] || "#8b95a3"; }
+
+/* 语言榜字段: n 名称, cfg 配置, p 提供商, s 指数, e 误差, pr 混合价$/百万token,
+   io [输入价,输出价]（仅来源公布者）, sp 速度 tok/s, ctx 上下文(token数), rel 发布, upd 最近测评,
+   d 指数变化, open 开放权重, isNew 新上榜, agent 智能体分项, tags 额外用途 */
+var LANG = [
+ {"agent": 100, "cache": 0.2, "cfg": "xhigh", "ctx": 1000000, "e": 6, "io": [8, 40], "n": "Claude Fable 5.2", "p": "Anthropic", "pdate": "2026-12-20", "pr": 16, "psrc": "BenchLeader", "rel": "2026-11-09", "s": 86.3, "sp": 109, "tags": ["编程"], "upd": "2026-12-16"},
+ {"agent": 96, "cache": 0.4, "cfg": "xhigh", "ctx": 1100000, "e": 5, "io": [8, 40], "n": "GPT-6.3 Astra", "p": "OpenAI", "pdate": "2026-12-20", "pr": 16, "psrc": "BenchLeader", "rel": "2026-12-11", "s": 82.9, "sp": 55, "tags": ["编程", "智能体"], "upd": "2026-12-16"},
+ {"agent": 85, "cache": 0.15, "cfg": "high", "ctx": 1000000, "e": 4, "io": [3, 15], "n": "Gemini 4 Neon", "p": "Google", "pdate": "2026-12-20", "pr": 6, "psrc": "BenchLeader", "rel": "2026-11-18", "s": 82.3, "sp": 122, "tags": ["智能体"], "upd": "2026-12-16"},
+ {"agent": 80, "cache": 0.4, "cfg": "medium", "ctx": 1100000, "e": 3, "io": [8, 40], "n": "GPT-6.2 Astra", "p": "OpenAI", "pdate": "2026-12-20", "pr": 16, "psrc": "BenchLeader", "rel": "2026-11-17", "s": 78.7, "sp": 56, "upd": "2026-11-17"},
+ {"agent": 81, "cache": 0.2, "cfg": "max", "ctx": 1000000, "e": 4, "io": [4, 20], "n": "Claude Opus 5.5", "p": "Anthropic", "pdate": "2026-12-20", "pr": 8, "psrc": "BenchLeader", "rel": "2026-09-22", "s": 78.6, "sp": 116, "tags": ["智能体"], "upd": "2026-12-16"},
+ {"agent": 79, "cache": 0.2, "cfg": "high", "ctx": 1000000, "e": 3, "io": [4, 20], "n": "Gemini 4 Carbon", "p": "Google", "pdate": "2026-12-20", "pnote": "2026-12-01 起由 $2/$10/$0.10 涨至现价", "pr": 8, "psrc": "BenchLeader", "rel": "2026-10-28", "s": 78.5, "sp": 87, "upd": "2026-12-16"},
+ {"agent": 73, "cache": 0.075, "cfg": "high", "ctx": 1000000, "e": 3, "io": [1.5, 7.5], "n": "Gemini 4 Hydrogen", "p": "Google", "pdate": "2026-12-19", "pr": 3, "psrc": "BenchLeader", "rel": "2026-11-12", "s": 76.3, "sp": 188, "upd": "2026-11-19"},
+ {"agent": 77, "cache": 1, "cfg": "high", "ctx": 1100000, "e": 3, "io": [10, 50], "n": "GPT-6 Astra", "p": "OpenAI", "pdate": "2026-12-20", "pr": 20, "psrc": "BenchLeader", "rel": "2026-09-02", "s": 76.2, "sp": 55, "upd": "2026-09-03"},
+ {"agent": 82, "cache": 0.075, "cfg": "xhigh", "ctx": 1000000, "e": 4, "io": [1.5, 7.5], "n": "Gemini Helium", "p": "Google", "pdate": "2026-12-20", "pr": 3, "psrc": "BenchLeader", "rel": "2026-12-18", "s": 76.2, "sp": 247},
+ {"agent": 71, "cache": 1, "cfg": "", "ctx": 1000000, "e": 3, "io": [10, 50], "n": "Claude Fable 5", "p": "Anthropic", "pdate": "2026-12-20", "pr": 20, "psrc": "BenchLeader", "rel": "2026-06-09", "s": 76.1, "sp": 56, "upd": "2026-10-24"},
+ {"agent": 77, "cache": 0.1, "cfg": "high", "ctx": 1100000, "e": 3, "io": [2, 10], "n": "GPT-6.2 Sol", "p": "OpenAI", "pdate": "2026-12-19", "pr": 4, "psrc": "BenchLeader", "rel": "2026-11-17", "s": 75.7, "sp": 63, "upd": "2026-11-17"},
+ {"agent": 79, "cache": 0.25, "cfg": "xhigh", "ctx": 1000000, "e": 3, "io": [10, 50], "n": "Claude Fable 5.1", "p": "Anthropic", "pdate": "2026-12-19", "pr": 20, "psrc": "BenchLeader", "rel": "2026-09-01", "s": 75.6, "sp": 90, "upd": "2026-09-03"},
+ {"agent": 85, "cache": 0.1, "cfg": "max", "ctx": 1000000, "e": 3, "io": [2, 10], "n": "Claude Sonnet 5.5", "p": "Anthropic", "pdate": "2026-12-20", "pr": 4, "psrc": "BenchLeader", "rel": "2026-09-28", "s": 74.3, "sp": 149, "tags": ["智能体"], "upd": "2026-12-16"},
+ {"cache": 0.1, "cfg": "high", "ctx": 1100000, "e": 3, "io": [2, 10], "n": "GPT-6.1 Sol", "p": "OpenAI", "pdate": "2026-12-19", "pr": 4, "psrc": "BenchLeader", "rel": "2026-09-29", "s": 73.6, "sp": 45, "tags": ["智能体"], "upd": "2026-10-07"},
+ {"agent": 74, "cfg": "max", "ctx": 1000000, "e": 3, "n": "Muse Wonder Full", "p": "Meta", "pdate": "2026-12-19", "pnote": "BenchLeader 模型页无价格（–），无按 token 标价", "pr": null, "psrc": "BenchLeader", "rel": "2026-10-12", "s": 71.9, "sp": null, "upd": "2026-12-15"},
+ {"agent": 72, "cache": 0.2, "cfg": "high", "ctx": 1000000, "e": 3, "io": [4, 20], "n": "Gemini 4 Argon", "p": "Google", "pdate": "2026-12-20", "pnote": "2026-12-01 起由介绍价 $2/$10/$0.10 涨至现价", "pr": 8, "psrc": "BenchLeader", "rel": "2026-09-30", "s": 71.8, "sp": 87, "tags": ["智能体"], "upd": "2026-12-15"},
+ {"agent": 78, "cache": 0.05, "cfg": "max", "ctx": 1100000, "e": 3, "io": [1, 5], "n": "GPT-6.1 Terra", "p": "OpenAI", "pdate": "2026-12-18", "pr": 2, "psrc": "BenchLeader", "rel": "2026-10-26", "s": 70.5, "sp": 55, "upd": "2026-12-16"},
+ {"cfg": "", "ctx": 1100000, "e": 4, "io": [30, 180], "n": "GPT-5.4 Pro", "p": "OpenAI", "pdate": "2026-12-18", "pnote": "BenchLeader 只公布输入/输出价，未公布缓存价", "pr": 67.5, "psrc": "BenchLeader", "rel": "2026-03-04", "s": 70.5, "sp": 9, "upd": "2026-10-07"},
+ {"agent": 65, "cache": 0.2, "cfg": "", "ctx": 1000000, "e": 3, "io": [2, 10], "n": "Kimi K3.1 Pro", "open": 1, "p": "Moonshot AI", "pdate": "2026-12-20", "pr": 4, "psrc": "BenchLeader", "rel": "2026-10-23", "s": 69.8, "sp": 35, "upd": "2026-10-23"},
+ {"agent": 76, "cache": 0.5, "cfg": "max", "ctx": 1100000, "e": 3, "io": [5, 30], "n": "GPT-5.6 Sol", "p": "OpenAI", "pdate": "2026-12-18", "pnote": "2026-12-01 起由 $4/$20/$0.40 涨至现价", "pr": 11.25, "psrc": "BenchLeader", "rel": "2026-07-09", "s": 69.6, "sp": 105, "upd": "2026-12-09"},
+ {"agent": 74, "cache": 0.5, "cfg": "max", "ctx": 1000000, "e": 2, "io": [5, 25], "n": "Claude Opus 5", "p": "Anthropic", "pdate": "2026-12-18", "pr": 10, "psrc": "BenchLeader", "rel": "2026-07-24", "s": 69.5, "sp": 83, "upd": "2026-12-15"},
+ {"agent": 71, "cache": 0.071, "cfg": "xhigh", "ctx": 1000000, "e": 3, "io": [1.41, 4.24], "n": "Qwen4 Max", "p": "Alibaba", "pdate": "2026-12-20", "pnote": "2026-12-07 由 $1.50/$4.50 降至现价；BenchLeader 模型页 OpenRouter 服务商价为 $1.43/$4.28，略高于列表价；混合价 $2.1175 四舍五入为 $2.12", "pr": 2.12, "psrc": "BenchLeader", "rel": "2026-11-16", "s": 69.3, "sp": 85, "upd": "2026-12-16"},
+ {"agent": 75, "cache": 0.2, "cfg": "max", "ctx": 1100000, "e": 3, "io": [2, 10], "n": "GPT-6 Sol", "p": "OpenAI", "pdate": "2026-12-18", "pr": 4, "psrc": "BenchLeader", "rel": "2026-09-22", "s": 68.3, "sp": 120, "upd": "2026-12-15"},
+ {"agent": 67, "cache": 0.5, "cfg": "xhigh", "ctx": 1100000, "e": 3, "io": [5, 30], "n": "GPT-5.5", "p": "OpenAI", "pdate": "2026-12-18", "pr": 11.25, "psrc": "BenchLeader", "rel": "2026-04-23", "s": 68.1, "sp": 75, "upd": "2026-12-15"},
+ {"cache": 0.042, "cfg": "high", "ctx": 1000000, "e": 4, "io": [0.834, 2.5], "n": "Hy4", "open": 1, "p": "Tencent", "pdate": "2026-12-18", "pnote": "混合价 $1.2505 四舍五入为 $1.25", "pr": 1.25, "psrc": "BenchLeader", "rel": "2026-11-04", "s": 67.9, "sp": 95, "upd": "2026-11-04"},
+ {"agent": 77, "cache": 0.075, "cfg": "medium", "ctx": 1000000, "e": 4, "io": [0.75, 3.75], "n": "Gemini 3.8 Flash", "p": "Google", "pdate": "2026-12-20", "pnote": "现价有效至 2026-12-31，2027-01-01 起涨至 $1.50/$7.50（混合价 $3.00）", "pr": 1.5, "psrc": "BenchLeader", "rel": "2026-09-02", "s": 67.7, "sp": 116, "upd": "2026-09-02"},
+ {"agent": 61, "cache": 0.15, "cfg": "", "ctx": 1000000, "e": 5, "io": [1.25, 4.25], "n": "Muse Spark 1.1", "p": "Meta", "pdate": "2026-12-18", "pr": 2, "psrc": "BenchLeader", "rel": "2026-07-09", "s": 67.5, "sp": 234, "upd": "2026-12-15"},
+ {"agent": 75, "cache": 0.175, "cfg": "xhigh", "ctx": 400000, "e": 3, "io": [1.75, 14], "n": "GPT-5.3-Codex", "p": "OpenAI", "pdate": "2026-12-18", "pnote": "混合价 $4.8125 四舍五入为 $4.81", "pr": 4.81, "psrc": "BenchLeader", "rel": "2026-02-05", "s": 67.4, "sp": 81, "tags": ["编程"], "upd": "2026-12-09"},
+ {"agent": 67, "cache": 0.2, "cfg": "max", "ctx": 1000000, "e": 1, "io": [4, 20], "n": "Muse Wonder", "p": "Meta", "pdate": "2026-12-20", "pr": 8, "psrc": "BenchLeader", "rel": "2026-10-12", "s": 67.3, "sp": 117, "upd": "2026-12-16"},
+ {"cache": 0.5, "cfg": "high", "ctx": 1000000, "e": 1, "io": [5, 25], "n": "Claude Opus 4.6", "p": "Anthropic", "pdate": "2026-12-20", "pr": 10, "psrc": "BenchLeader", "rel": "2026-02-05", "s": 67.1, "sp": 37, "upd": "2026-12-15"},
+ {"agent": 74, "cache": 0.05, "cfg": "", "ctx": 1000000, "e": 7, "io": [0.8, 3.1], "n": "MiniMax M4", "p": "MiniMax", "pdate": "2026-12-19", "pnote": "混合价 $1.375 四舍五入为 $1.38", "pr": 1.38, "psrc": "BenchLeader", "rel": "2026-12-03", "s": 67.1, "sp": 77, "upd": "2026-12-16"},
+ {"cfg": "", "ctx": 400000, "e": 6, "io": [15, 120], "n": "GPT-5 Pro", "p": "OpenAI", "pdate": "2026-12-18", "pnote": "BenchLeader 只公布输入/输出价，未公布缓存价；测评数据为 2025-11-06，已陈旧", "pr": 41.25, "psrc": "BenchLeader", "rel": "2025-08-07", "s": 66.7, "sp": null, "upd": "2025-11-06"},
+ {"agent": 70, "cache": 0.006, "cfg": "high", "ctx": 1000000, "e": 5, "io": [0.3, 1.2], "n": "DeepSeek V4.1 Flash", "open": 1, "p": "DeepSeek", "pdate": "2026-12-19", "pnote": "表中为高峰价，低谷价为一半（$0.15/$0.60/$0.003）；BenchLeader 按模型计价、不分推理档", "pr": 0.525, "psrc": "BenchLeader", "rel": "2026-09-10", "s": 66.5, "sp": 172, "upd": "2026-12-09"},
+ {"agent": 63, "cache": 0.15, "cfg": "xhigh", "ctx": 1000000, "e": 5, "io": [1.25, 4.25], "n": "Muse Spark 1.3", "p": "Meta", "pdate": "2026-12-19", "pnote": "BenchLeader 价 2026-12-14 曾短暂变为 $0.10/$0.20/$0.002，12-15 已恢复现价", "pr": 2, "psrc": "BenchLeader", "rel": "2026-09-02", "s": 66.4, "sp": 214, "upd": "2026-12-16"},
+ {"agent": 68, "cfg": "", "ctx": 256000, "e": 4, "n": "Muse Spark (Apr 2026)", "p": "Meta", "pdate": "2026-12-18", "pnote": "BenchLeader 模型页无价格（–），无按 token 标价", "pr": null, "psrc": "BenchLeader", "rel": "2026-04-08", "s": 66.2, "sp": null, "upd": "2026-12-15"},
+ {"agent": 65, "cache": 0.5, "cfg": "high", "ctx": 1000000, "e": 2, "io": [5, 25], "n": "Claude Opus 4.7", "p": "Anthropic", "pdate": "2026-12-20", "pr": 10, "psrc": "BenchLeader", "rel": "2026-04-16", "s": 66.1, "sp": 48, "upd": "2026-12-15"},
+ {"agent": 67, "cache": 0.25, "cfg": "xhigh", "ctx": 1100000, "e": 2, "io": [2.5, 15], "n": "GPT-5.4", "p": "OpenAI", "pdate": "2026-12-18", "pnote": "混合价 $5.625 四舍五入为 $5.63", "pr": 5.63, "psrc": "BenchLeader", "rel": "2026-03-05", "s": 65.7, "sp": 69, "upd": "2026-12-09"},
+ {"agent": 59, "cache": 0.075, "cfg": "high", "ctx": 1000000, "e": 2, "io": [0.75, 3.75], "n": "Gemini 3.7 Flash", "p": "Google", "pdate": "2026-12-18", "pr": 1.5, "psrc": "BenchLeader", "rel": "2026-08-13", "s": 65.6, "sp": 83, "upd": "2026-12-15"},
+ {"agent": 72, "cache": 0.25, "cfg": "", "ctx": 1000000, "e": 3, "io": [2, 6], "n": "Qwen3.8 Max", "p": "Alibaba", "pdate": "2026-12-18", "pr": 3, "psrc": "BenchLeader", "rel": "2026-08-03", "s": 65.6, "sp": 64, "upd": "2026-12-15"},
+ {"agent": 69, "cache": 0.25, "cfg": "", "ctx": 1000000, "e": 5, "io": [2, 6], "n": "Qwen3.8 Max 0902", "p": "Alibaba", "pdate": "2026-12-18", "pr": 3, "psrc": "BenchLeader", "rel": "2026-09-02", "s": 65.6, "sp": 67, "upd": "2026-12-15"},
+ {"agent": 67, "cache": 0.006, "cfg": "max", "ctx": 1000000, "e": 5, "io": [0.3, 1.2], "n": "DeepSeek V4.1 Flash 1214", "open": 1, "p": "DeepSeek", "pdate": "2026-12-20", "pnote": "表中为高峰价，低谷价为一半（$0.15/$0.60/$0.003）；BenchLeader 2026-12-15 将其价由 $0.10/$0.40/$0.002 修正为现价，12-16 个别对比页曾显示 $0.15/$0.60", "pr": 0.525, "psrc": "BenchLeader", "rel": "2026-12-14", "s": 65.5, "sp": 233, "upd": "2026-12-16"},
+ {"agent": 67, "cache": 0.2, "cfg": "max", "ctx": 1100000, "e": 3, "io": [2, 12], "n": "GPT-5.6 Terra", "p": "OpenAI", "pdate": "2026-12-18", "pr": 4.5, "psrc": "BenchLeader", "rel": "2026-07-09", "s": 65.4, "sp": 68, "upd": "2026-12-09"},
+ {"agent": 64, "cache": 0.3, "cfg": "max", "ctx": 1000000, "e": 3, "io": [3, 15], "n": "Kimi K3", "open": 1, "p": "Moonshot AI", "pdate": "2026-12-18", "pr": 6, "psrc": "BenchLeader", "rel": "2026-07-16", "s": 65.2, "sp": 56, "upd": "2026-12-15"},
+ {"cache": 0.5, "cfg": "high", "ctx": 1000000, "e": 3, "io": [5, 25], "n": "Claude Opus 4.8", "p": "Anthropic", "pdate": "2026-12-19", "pr": 10, "psrc": "BenchLeader", "rel": "2026-05-28", "s": 64.8, "sp": 64},
+ {"agent": 73, "cache": 0.15, "cfg": "xhigh", "ctx": 1000000, "e": 4, "io": [1.25, 4.25], "n": "Muse Spark Open", "open": 1, "p": "Meta", "pdate": "2026-12-18", "pr": 2, "psrc": "BenchLeader", "rel": "2026-10-15", "s": 64.6, "sp": 166, "upd": "2026-11-19"},
+ {"agent": 66, "cache": 0.025, "cfg": "max", "ctx": 1000000, "e": 4, "io": [0.21, 0.6], "n": "Mistral 5 Flash", "open": 1, "p": "Mistral AI", "pdate": "2026-12-20", "pnote": "开放权重预览（422B 总参 / 24B 激活，支持图像输入）；官方 API 价，另有 Contributor 价 $0.168/$0.480", "pr": 0.308, "psrc": "BenchLeader", "rel": "2026-12-17", "s": 64.5, "sp": 198, "upd": "2026-12-17"},
+ {"agent": 63, "cache": 0.03, "cfg": "", "ctx": 1000000, "e": 2, "io": [0.15, 0.5], "n": "GLM 5.3 Flash", "p": "Zhipu AI", "pdate": "2026-12-19", "pnote": "开源状态未核实（模型页未见 open weights 标注），暂不标 open", "pr": 0.238, "psrc": "BenchLeader", "rel": "2026-08-20", "s": 64.5, "sp": 117},
+ {"agent": 67, "cache": 0.15, "cfg": "high", "ctx": 1000000, "e": 3, "io": [1.5, 9], "n": "Gemini 3.5 Flash", "p": "Google", "pdate": "2026-12-19", "pr": 3.38, "psrc": "BenchLeader", "rel": "2026-05-19", "s": 64.3, "sp": 154},
+ {"agent": 56, "cache": 0.2, "cfg": "high", "ctx": 1000000, "e": 4, "io": [2, 12], "n": "Gemini 3.1 Pro", "p": "Google", "pdate": "2026-12-19", "pr": 4.5, "psrc": "BenchLeader", "rel": "2026-02-19", "s": 64.3, "sp": 123},
+ {"agent": 67, "cache": 0.105, "cfg": "", "ctx": 1000000, "e": 3, "io": [1.05, 3], "n": "Step 5", "open": 1, "p": "StepFun", "pdate": "2026-12-18", "pnote": "BenchLeader 列表价为 $1.05/$3.00/$0.105（本表采用），模型页 OpenRouter 服务商价为 $1.00/$2.70；两套价 12-03 至 12-06 曾多次互换；混合价 $1.5375 四舍五入为 $1.54", "pr": 1.54, "psrc": "BenchLeader", "rel": "2026-11-30", "s": 64.3, "sp": 131, "upd": "2026-11-30"}
+];
+/* 语言能力分项（2026-12-20 抓取 BenchLeader 各模型页对应配置分类分；
+   write 为 Human preference 代理分，BenchLeader 无独立写作分类；null = 未公布） */
+var LANG_ABILITIES = {"Claude Fable 5.2": {"code": 86, "reason": 86, "math": null, "write": null, "agent": 100}, "GPT-6.3 Astra": {"code": 84, "reason": 84, "math": null, "write": null, "agent": 96}, "Gemini 4 Neon": {"code": 83, "reason": 79, "math": null, "write": null, "agent": 85}, "GPT-6.2 Astra": {"code": 86, "reason": 79, "math": null, "write": null, "agent": 80}, "Claude Opus 5.5": {"code": 86, "reason": 76, "math": 78, "write": null, "agent": 81}, "Gemini 4 Carbon": {"code": 78, "reason": 77, "math": 73, "write": 70, "agent": 79}, "Gemini 4 Hydrogen": {"code": 75, "reason": 77, "math": null, "write": null, "agent": 73}, "GPT-6 Astra": {"code": 76, "reason": 81, "math": 86, "write": null, "agent": 77}, "Gemini Helium": {"code": 78, "reason": 78, "math": 66, "write": 66, "agent": 82}, "Claude Fable 5": {"code": 83, "reason": 77, "math": null, "write": 77, "agent": 71}, "GPT-6.2 Sol": {"code": 79, "reason": 76, "math": null, "write": null, "agent": 77}, "Claude Fable 5.1": {"code": 75, "reason": 78, "math": null, "write": null, "agent": 79}, "Claude Sonnet 5.5": {"code": 79, "reason": 72, "math": 76, "write": null, "agent": 85}, "GPT-6.1 Sol": {"code": 73, "reason": 77, "math": null, "write": null, "agent": null}, "Muse Wonder Full": {"code": 77, "reason": 73, "math": null, "write": null, "agent": 74}, "Gemini 4 Argon": {"code": 73, "reason": 73, "math": 71, "write": 69, "agent": 72}, "GPT-6.1 Terra": {"code": 75, "reason": 71, "math": 71, "write": 63, "agent": 77}, "GPT-5.4 Pro": {"code": null, "reason": 72, "math": null, "write": null, "agent": null}, "Kimi K3.1 Pro": {"code": 67, "reason": 67, "math": 82, "write": null, "agent": 65}, "GPT-5.6 Sol": {"code": 69, "reason": 71, "math": 75, "write": null, "agent": 76}, "Claude Opus 5": {"code": 72, "reason": 70, "math": 72, "write": 65, "agent": 74}, "Qwen4 Max": {"code": 80, "reason": 63, "math": 68, "write": null, "agent": 71}, "GPT-6 Sol": {"code": 73, "reason": 71, "math": 70, "write": 61, "agent": 74}, "GPT-5.5": {"code": 64, "reason": 75, "math": 75, "write": null, "agent": 67}, "Hy4": {"code": null, "reason": 61, "math": 70, "write": null, "agent": null}, "Gemini 3.8 Flash": {"code": 60, "reason": 66, "math": null, "write": null, "agent": 77}, "Muse Spark 1.1": {"code": 68, "reason": 65, "math": 62, "write": 66, "agent": 66}, "GPT-5.3-Codex": {"code": 64, "reason": null, "math": null, "write": null, "agent": 75}, "Muse Wonder": {"code": 69, "reason": 68, "math": 69, "write": 68, "agent": 67}, "Claude Opus 4.6": {"code": 65, "reason": 69, "math": 66, "write": 67, "agent": null}, "MiniMax M4": {"code": 74, "reason": 60, "math": null, "write": 61, "agent": 74}, "GPT-5 Pro": {"code": null, "reason": 58, "math": null, "write": null, "agent": null}, "DeepSeek V4.1 Flash": {"code": 68, "reason": 65, "math": null, "write": null, "agent": 70}, "Muse Spark 1.3": {"code": 66, "reason": 61, "math": 65, "write": null, "agent": 63}, "Muse Spark (Apr 2026)": {"code": 66, "reason": 67, "math": 58, "write": 65, "agent": 68}, "Claude Opus 4.7": {"code": 66, "reason": 66, "math": 66, "write": 67, "agent": 65}, "GPT-5.4": {"code": 66, "reason": 68, "math": 69, "write": null, "agent": 67}, "Gemini 3.7 Flash": {"code": 66, "reason": 69, "math": 64, "write": 65, "agent": 59}, "Qwen3.8 Max": {"code": 67, "reason": 65, "math": 66, "write": 65, "agent": 72}, "Qwen3.8 Max 0902": {"code": 67, "reason": 57, "math": null, "write": null, "agent": 79}, "DeepSeek V4.1 Flash 1214": {"code": 72, "reason": 66, "math": null, "write": null, "agent": 67}, "GPT-5.6 Terra": {"code": 69, "reason": 66, "math": 72, "write": null, "agent": 66}, "Kimi K3": {"code": 67, "reason": 63, "math": 67, "write": 65, "agent": 64}, "Claude Opus 4.8": {"code": 64, "reason": 66, "math": 64, "write": 64, "agent": null}, "Muse Spark Open": {"code": 55, "reason": 60, "math": 63, "write": null, "agent": 73}, "Mistral 5 Flash": {"code": 63, "reason": 65, "math": 69, "write": null, "agent": 66}, "GLM 5.3 Flash": {"code": 66, "reason": 64, "math": 66, "write": 63, "agent": 63}, "Gemini 3.5 Flash": {"code": 62, "reason": 62, "math": 61, "write": 64, "agent": 67}, "Gemini 3.1 Pro": {"code": 62, "reason": 70, "math": 68, "write": null, "agent": 56}, "Step 5": {"code": 64, "reason": 69, "math": null, "write": null, "agent": 66}};
+LANG.forEach(function(r){ var a=LANG_ABILITIES[r.n]||{}; r.code=a.code!=null?a.code:null; r.reason=a.reason!=null?a.reason:null; r.math=a.math!=null?a.math:null; r.write=a.write!=null?a.write:null; r.agent=a.agent!=null?a.agent:null; });
+/* 视频榜: s 文生 Elo, e 文生误差, s2 图生 Elo, s2e 图生误差, pr $/秒, psrc 价格口径,
+   len 单次生成最长秒数, edit 视频编辑 Elo, edite 编辑误差, res 分辨率, audio 原生音频, note 价格注, scoreNote 分数来源, features 特性, foot 行脚注 */
+var VIDEO = [
+ {"audio": 1, "e": 13, "edit": 1255, "edite": 11, "features": "4–30 秒 · 最多 20 图 / 5 视频 / 5 音频参考 · AA 视频编辑榜第 1（1255±11）", "len": 30, "n": "Muse Video 2 (720p)", "note": "Meta Model API 官方价：仅 720p 一档 $0.08/秒（含原生音频，AA 基准 $4.80/分钟）；无 480p/1080p 档。编辑/续接时输入视频另按 $0.08/秒计费（AA 编辑榜 $9.60/分钟）", "p": "Meta", "pdate": "2026-12-20", "pr": 0.08, "psrc": "官方价", "rel": "2026-12-16", "res": "720p", "rp": [null, 0.08, null], "s": 1260, "s2": 1185, "s2e": 13},
+ {"audio": 1, "e": 13, "edit": null, "edite": null, "features": "最长 60 秒（Beta）· 最多 40 个参考素材 · 原匿名预览 Kung Fu Santa Preview", "len": 60, "n": "PixVerse V7", "note": "即此前匿名预览 Kung Fu Santa Preview，2026-12-15 揭晓并正式发布（App/API/fal 均已上线，可正常付费使用）。官方 API 按积分计费（225 积分=$1）：480p 8 积分/秒≈$0.036、720p 16≈$0.071、1080p 32≈$0.142、2K 60≈$0.267，含音频；AA 基准列示 $8.45/分钟", "p": "PixVerse", "pdate": "2026-12-20", "pr": 0.071, "psrc": "官方价（积分换算）", "rel": "2026-12-15", "res": "2K", "rp": [0.036, 0.071, 0.142], "s": 1209, "s2": 1186, "s2e": 13},
+ {"audio": 1, "e": 14, "edit": 1245, "edite": 14, "features": "单次最长 45 秒 · 最多 70 组全模态参考 · AA 视频编辑榜第 2（1245±14，仅次于 Muse Video 2 的 1255±11；2026-12-14 时曾以 1247±14 居首）", "len": 45, "n": "HappyWan", "note": "阿里云官方价（标准版，海外 Model Studio）：480p $0.05 / 720p $0.10 / 1080p $0.20 每秒；国内（华北2北京）¥0.30/¥0.60/¥1.20 每秒。带视频输入时输入另行计费（国内标准版输入输出同价，AA 编辑榜基准 $24.00/分钟）。2026-12-16 上线优速版 Prime 原生 4K / 4K HDR（国内输出 480p ¥0.45 / 720p ¥0.90 / 1080p ¥1.80 / 4K ¥3.30 / 4K HDR ¥3.80 每秒，参考视频输入另计）；表中三档仍为标准版价，AA 评分对应标准版条目", "p": "Alibaba", "pdate": "2026-12-20", "pr": 0.1, "psrc": "官方价", "rel": "2026-12-08", "res": "1080p（Prime 4K）", "rp": [0.05, 0.1, 0.2], "s": 1197, "s2": 1186, "s2e": 16},
+ {"audio": 1, "e": 12, "edit": null, "edite": null, "len": 15, "n": "Agnes Video 3.0 Preview", "note": "Agnes AI 官方文档：仅 1080p 一档 $0.08/秒（文生视频，暂无图生视频）；无 480p/720p 档。经 Agent Plan 积分计费，$0.08 为列表价。2026-12-20 AA 基准 $4.80/分钟与上期一致，未见调价；图生榜暂无此模型（仅 Agnes-Video-2.5 在榜），故图生分标 null", "p": "Agnes AI", "pdate": "2026-12-20", "pr": 0.08, "psrc": "官方价", "rel": "2026-12-09", "res": "1080p", "rp": [null, null, 0.08], "s": 1174, "s2": null, "s2e": null},
+ {"audio": 1, "e": 11, "edit": null, "edite": null, "features": "基于 MiniMax H3 后训练 · 官方未公布单次时长上限与最高分辨率（定价仅列 1080p 一档）", "len": null, "n": "Utopai X", "note": "未公布 $/秒价：仅按积分计费，1080p 为 93 积分/秒，无公开 API。2026-12-20 AA 仍列 No API available", "p": "Utopai Studios", "pdate": "2026-12-20", "pr": null, "psrc": "无 $/秒价", "rel": "2026-09-30", "res": null, "rp": [null, null, null], "s": 1171, "s2": 1149, "s2e": 12},
+ {"audio": 1, "e": 11, "edit": 1217, "edite": 9, "len": 30, "n": "Wan 3.0", "note": "阿里云官方价（新加坡区）：480p $0.05 / 720p $0.10 / 1080p $0.20 每秒；北京区 ¥0.30/¥0.60/¥1.20 每秒。2026-12-20 AA 基准 $12.00/分钟（1080p $0.20/秒）与上期一致，未见调价", "p": "Alibaba", "pdate": "2026-12-20", "pr": 0.1, "psrc": "官方价", "rel": "2026-08-24", "res": "1080p", "rp": [0.05, 0.1, 0.2], "s": 1169, "s2": 1107, "s2e": 12},
+ {"audio": 1, "e": 11, "edit": 1152, "edite": 9, "len": 15, "n": "MiniMax H3", "note": "官方档位为 480P/768P/2K，不是 480p/720p/1080p：768P $0.08/秒、2K $0.13/秒（表中代表价 $0.08 为 768P 价）；480P 官方未单列旗舰价，第三方有 $0.038 与 $0.05 两说，故三档均标未公布。AA 榜单条目为 MiniMax H3 (768p)；2026-12-20 AA 基准 $4.80/分钟（768p $0.08/秒）与上期一致，未见调价", "open": 1, "p": "MiniMax", "pdate": "2026-12-20", "pr": 0.08, "psrc": "官方价", "rel": "2026-07-31", "res": "2K", "rp": [null, null, null], "s": 1161, "s2": 1133, "s2e": 12},
+ {"audio": 1, "e": 12, "edit": 1164, "edite": 9, "features": "MiniMax H3 的 8-step LoRA 压缩版 · 时长为 H3 基座口径（4–15 秒）· API 按 1088p 计价", "len": 15, "n": "Hyperflow H3", "note": "开放权重（MiniMax H3 压缩版）；官方 API 三档价未公布，代表价为 AA 基准换算约 $0.15/秒；三档均标未公布。2026-12-20 AA 文生/图生榜均列示 $9.00/分钟（约 $0.15/秒，上期文生榜为 Coming soon）", "open": 1, "p": "Video Rebirth", "pdate": "2026-12-20", "pr": 0.15, "psrc": "AA 基准价", "rel": "2026-09", "res": "1088p", "rp": [null, null, null], "s": 1156, "s2": 1119, "s2e": 12},
+ {"audio": 1, "e": 11, "edit": 1168, "edite": 9, "features": "可多轮续接成数分钟 · 最多 50 个参考素材（30 图 / 10 视频 / 10 音频）· 时间戳级剪辑控制", "len": 30, "n": "Dreamina Seedance 2.5", "note": "BytePlus 官方价（无视频输入，16:9）：480p $0.103 / 720p $0.231 / 1080p $0.569 每秒；token 价 480p/720p $10.70、1080p $11.70 每百万 token。2026-12-20 AA 基准 $34.12/分钟（约 $0.569/秒）与上期一致，未见调价", "p": "ByteDance", "pdate": "2026-12-20", "pr": 0.231, "psrc": "官方价", "rel": "2026-07-31", "res": "4K", "rp": [0.103, 0.231, 0.569], "s": 1151, "s2": 1158, "s2e": 12},
+ {"audio": 1, "e": 12, "edit": null, "edite": null, "len": 20, "n": "FLUX 3 Max", "note": "经 fal 提供：720p $0.17 / 1080p $0.29 每秒为列表价；无 480p 档。2026-12-20 AA 基准列示 $8.70/分钟（约 $0.145/秒），与 fal 列表价 1080p $0.29/秒不一致，疑为促销价残留；三档仍按 fal 列表价（2026-12-13 核查）", "p": "Black Forest Labs", "pdate": "2026-12-20", "pr": 0.17, "psrc": "fal 列表价", "rel": "2026-10-19", "res": "1080p（放大）", "rp": [null, 0.17, 0.29], "s": 1149, "s2": 1065, "s2e": 12},
+ {"audio": 1, "e": 12, "edit": null, "edite": null, "len": 30, "n": "MAGI-2", "note": "仅 1080p 一档：$0.08/秒，含原生音频；无 480p/720p 档。2026-12-20 AA 基准 $4.80/分钟（$0.08/秒）与上期一致，未见调价", "p": "Sand.ai", "pdate": "2026-12-20", "pr": 0.08, "psrc": "官方价", "rel": "2026-11-24", "res": "1080p", "rp": [null, null, 0.08], "s": 1149, "s2": 1156, "s2e": 12},
+ {"audio": 1, "e": 12, "edit": null, "edite": null, "len": 15, "n": "MiniMax H3 Max", "note": "经 fal 提供：480p $0.05 / 1080p $0.16 每秒，中档为 768p $0.08/秒（无 720p 档）。2026-12-20 AA 基准 $9.60/分钟（1080p $0.16/秒）与上期一致，未见调价", "p": "MiniMax", "pdate": "2026-12-20", "pr": 0.16, "psrc": "fal 价", "rel": "2026-08-27", "res": "1080p（放大）", "rp": [0.05, null, 0.16], "s": 1148, "s2": 1115, "s2e": 12},
+ {"audio": 1, "e": 11, "edit": 1178, "edite": 10, "features": "单次 3–15 秒 · 续接总长上限 30 秒", "len": 15, "n": "Gemini Omni Flash 1.2", "note": "Google 按 token 计费（视频输出 $12/百万 token），无官方 $/秒价；720p 约 $0.070/秒、1080p $0.104/秒为含音频换算值；无 480p 档。2026-12-20 AA 基准 $6.26/分钟（约 $0.104/秒）与上期一致，未见调价", "p": "Google", "pdate": "2026-12-20", "pr": 0.07, "psrc": "官方换算价", "rel": "2026-11-05", "res": "4K（放大）", "rp": [null, 0.07, 0.104], "s": 1148, "s2": 1083, "s2e": 12},
+ {"audio": 1, "e": 11, "edit": null, "edite": null, "features": "30 秒需 turbo/quality 增强；ultraquality 或关闭增强时上限 15 秒", "len": 30, "n": "HeyGen Video 1", "note": "官方标准价（2026-12-01 起）：480p $0.02/秒，中档为 768p $0.03/秒（无 720p 档）；1080p 标准价未公布。价格有变：官方 API 现行价（2026-12-12/15 核查）480p $0.02 / 768p $0.035（上期 $0.03）/ 1080p 与 2K $0.075 每秒（上期 1080p 未公布，现已公布）；AA 基准仍列旧价 $2.40/分钟", "p": "HeyGen", "pdate": "2026-12-20", "pr": 0.02, "psrc": "官方价", "rel": "2026-09-30", "res": "2K", "rp": [0.02, null, 0.075], "s": 1146, "s2": 1127, "s2e": 12},
+ {"audio": 1, "e": 13, "edit": null, "edite": null, "features": "3–30 秒单次直出 · 双声道原生音频 · 4K 于 2026-11-19 加入 API", "len": 30, "n": "Kling 4.0", "note": "Kling 官方 API 价（无视频输入）：720p $0.157 / 1080p $0.235 每秒，4K $0.549/秒；无 480p 档。2026-12-20 AA 基准列示 $12.60/分钟，与官方 API 1080p $0.235/秒（$14.10/分钟）不一致；三档仍按官方价（2026-12-13 核查未变）", "p": "Kling AI", "pdate": "2026-12-20", "pr": 0.157, "psrc": "官方价", "rel": "2026-10-15", "res": "4K", "rp": [null, 0.157, 0.235], "s": 1143, "s2": 1137, "s2e": 14},
+ {"audio": 1, "e": 11, "edit": 1064, "edite": 9, "features": "多镜头 · 首尾帧", "len": 15, "n": "Dreamina Seedance 2.0", "note": "BytePlus 官方价（无视频输入，16:9）：480p $0.07 / 720p $0.15 / 1080p $0.37 每秒。2026-12-20 AA 基准 $22.45/分钟（约 $0.37/秒）与上期一致，未见调价", "p": "ByteDance", "pdate": "2026-12-20", "pr": 0.15, "psrc": "官方价", "rel": "2026-02", "res": "4K", "rp": [0.07, 0.15, 0.37], "s": 1135, "s2": 1139, "s2e": 12},
+ {"audio": 1, "e": 11, "edit": null, "edite": null, "len": 20, "n": "FLUX 3", "note": "720p $0.17 / 1080p $0.29 每秒（fal/BFL 标准价）；BFL 直营 1080p 为 $0.24/秒；无 480p 档。2026-12-20 AA 基准 $14.40/分钟（$0.24/秒，为 BFL 直营 1080p 价）与上期一致，未见调价", "p": "Black Forest Labs", "pdate": "2026-12-20", "pr": 0.29, "psrc": "官方价", "rel": "2026-08-04", "res": "4K（放大）", "rp": [null, 0.17, 0.29], "s": 1135, "s2": 1068, "s2e": 12},
+ {"audio": 1, "e": 11, "edit": null, "edite": null, "len": 15, "n": "SkyReels V4", "note": "官方 $/秒价未核实到；三档为第三方 ModelsLab 托管价（480p $0.13 / 720p $0.17 / 1080p $0.42 每秒）。AA 基准价 $21.00/分钟（约 $0.35/秒）。2026-12-20 AA 基准 $21.00/分钟（约 $0.35/秒）与上期一致；官方 $/秒价仍未核实到", "p": "Skywork AI", "pdate": "2026-12-20", "pr": 0.17, "psrc": "ModelsLab 价", "rel": "2026-02-25", "res": "1080p", "rp": [0.13, 0.17, 0.42], "s": 1133, "s2": 1120, "s2e": 12},
+ {"audio": 1, "e": 12, "edit": null, "edite": null, "len": 15, "n": "P-Video-2-Pro", "note": "Pruna 官方价（quality 模式）：480p $0.04 / 1080p $0.095 每秒，中档为 768p $0.075/秒（无 720p 档）；另有 cost/speed 模式更便宜（768p $0.025/$0.035）。1080p 为 768p 放大。2026-12-20 AA 基准 $5.70/分钟（1080p $0.095/秒）与上期一致，未见调价", "p": "Pruna AI", "pdate": "2026-12-20", "pr": 0.095, "psrc": "官方价", "rel": "2026-09-17", "res": "4K（放大）", "rp": [0.04, null, 0.095], "s": 1126, "s2": 1114, "s2e": 13},
+ {"audio": 1, "e": null, "edit": null, "edite": null, "len": 15, "n": "Kling 3.0 1080p Pro", "note": "Kling 官方 API 价（含音频）：720p $0.126 / 1080p $0.168 每秒；无音频为 $0.084/$0.112；无 480p 档。本榜 Elo 锚点（1000 分）。2026-12-20 AA 基准 $10.08/分钟（1080p $0.168/秒）与上期一致", "p": "Kling AI", "pdate": "2026-12-20", "pr": 0.168, "psrc": "官方价", "rel": "2026-02-05", "res": "1080p", "rp": [null, 0.126, 0.168], "s": 1000, "s2": 1000, "s2e": null},
+ {"audio": 1, "e": 12, "edit": null, "edite": null, "features": "单次 4/6/8 秒 · Extend 续接每次 +7 秒、总长可达约 148 秒（仅 720p 输入）", "len": 8, "n": "Veo 3.1", "note": "Google 官方价（Standard，含音频）：720p 与 1080p 同为 $0.40/秒，4K $0.60/秒；Fast 为 $0.10/$0.12，Lite 为 $0.05/$0.08；无 480p 档。2026-12-20 AA 基准 $24.00/分钟（$0.40/秒）与上期一致，未见调价", "p": "Google", "pdate": "2026-12-20", "pr": 0.4, "psrc": "官方价", "rel": "2025-10-15", "res": "4K", "rp": [null, 0.4, 0.4], "s": 962, "s2": 950, "s2e": 13},
+ {"audio": 1, "e": null, "edit": 1210, "edite": 10, "features": "图生+编辑旗舰 · 最多 12 个图/视频/音频参考 · 参考生视频可达 30 秒，编辑输出跟随参考视频 5–16 秒 · AA 文生榜无条目", "len": 16, "n": "Bach 1.0 Pro", "note": "API 分辨率仅 480p/1080p/4K（4K $0.24/秒），无 720p 档；编辑计费含参考视频秒数（AA 编辑榜 $14.40/分钟为 1080p 输入+输出双计）", "p": "Video Rebirth", "pdate": "2026-12-20", "pr": 0.12, "psrc": "官方价（480p 二手核实）", "rel": "2026-12", "res": "4K", "rp": [0.03, null, 0.12], "s": null, "s2": 1151, "s2e": 13},
+ {"audio": 1, "e": 15, "edit": 1169, "edite": 13, "features": "BFL 新一代 GA，quality 模式 · 最多 8 个全模态参考 · 原生 hd，fhd 以上为超分 · 与 FLUX 3 / FLUX 3 Max 为不同条目", "len": 20, "n": "FLUX 3.1 (Quality)", "note": "真实档位 hd≈720p / fhd≈1080p / 2K $0.28 / 4K $0.41 每秒，无 480p；参考/编辑档每档贵 $0.01（AA 编辑榜 $13.80/分钟）；2026-12-09 至 12-23 首发 5 折、之后至 2027-01-06 七五折，表中为刊例价", "p": "Black Forest Labs", "pdate": "2026-12-20", "pr": 0.12, "psrc": "官方价", "rel": "2026-12-09", "res": "4K（超分）", "rp": [null, 0.12, 0.22], "s": 1095, "s2": 1063, "s2e": 15},
+ {"audio": 1, "e": 11, "edit": 1154, "edite": 9, "features": "单次 3–10 秒，延长可至 40 秒 · 已退役（路由至 1.2）", "len": 10, "n": "Gemini Omni Flash 1.1", "note": "按 token 计费换算（$17.50/百万视频输出 token）：720p 约 $0.1014/秒、1080p $0.152/秒、4K $0.3041/秒，无 480p 档；2026-12-03 起请求已路由至 1.2 并按 1.2 计费，本条目实际已退役", "p": "Google", "pdate": "2026-12-20", "pr": 0.1014, "psrc": "官方换算价", "rel": "2026-08-27", "res": "4K（超分）", "rp": [null, 0.1014, 0.152], "s": 1120, "s2": 1043, "s2e": 12},
+ {"audio": 1, "e": 11, "edit": 1098, "edite": 7, "features": "ATH 团队独立线，与 Wan / HappyWan 不是同一模型 · 同步音频含对口型对白", "len": 15, "n": "HappyHorse-1.0", "note": "阿里云 Model Studio 国际版价，仅 720p/1080p 无 480p；编辑输入+输出秒数都计费", "p": "Alibaba", "pdate": "2026-12-20", "pr": 0.14, "psrc": "官方价", "rel": "2026-04-28", "res": "1080p", "rp": [null, 0.14, 0.24], "s": 1029, "s2": 1012, "s2e": 12},
+ {"audio": 1, "e": null, "edit": 1082, "edite": 7, "features": "AA 文生/图生榜无本体条目（文生榜只有快照条目 Wan2.7-260612，不借用其分）· 编辑时长 2–10 秒", "len": 15, "n": "Wan 2.7", "note": "阿里云 Model Studio 国际版价（北京 ¥0.6/¥1.0 每秒），仅 720p/1080p 无 480p；编辑输入+输出双计", "p": "Alibaba", "pdate": "2026-12-20", "pr": 0.1, "psrc": "官方价", "rel": "2026-04-07", "res": "1080p", "rp": [null, 0.1, 0.15], "s": null, "s2": null, "s2e": null},
+ {"audio": 1, "e": 11, "edit": 1074, "edite": 11, "features": "MiniMax H3 后训练开源权重版 · 原生 768p，1080p 以上为超分", "len": 15, "n": "Pika H3 Flex", "note": "Pika 官方 API 现行首发半价：480p $0.01 / 768p $0.02 / 1080p $0.035 / 2K $0.04 / 4K $0.08 每秒，常规价为 2 倍；无 720p 档，768p 为原生档；参考/编辑档 1080p $0.075/秒且参考输入同价另计", "open": 1, "p": "Pika", "pdate": "2026-12-20", "pr": 0.035, "psrc": "官方价（首发半价）", "rel": "2026-10-29", "res": "4K（超分）", "rp": [0.01, null, 0.035], "s": 1119, "s2": 1112, "s2e": 12},
+ {"audio": 0, "e": null, "edit": 1014, "edite": 8, "features": "无文生/图生 · 输入 2–30 秒，输出分辨率与音频跟随原片（保留原音，非原生生成音频）", "len": 30, "n": "Aleph 2.0", "note": "纯编辑模型，不分分辨率档：28 credits/秒（1 credit=$0.01）即 $0.28/秒，三档同价；ProRes/PNG、10-bit/HDR 另加价", "p": "Runway", "pdate": "2026-12-20", "pr": 0.28, "psrc": "官方价（积分换算）", "rel": "2026-05-21", "res": "1080p（跟随输入）", "rp": [0.28, 0.28, 0.28], "s": null, "s2": null, "s2e": null},
+ {"audio": 1, "e": 11, "edit": 1000, "edite": null, "features": "参考驱动版（参考视频/元素/编辑），与 Kling 3.0 1080p Pro 为不同条目", "len": 15, "n": "Kling 3.0 Omni 1080p (Pro)", "note": "无视频输入+原生音频档：720p $0.112 / 1080p $0.14 / 4K $0.42 每秒，无 480p；带视频输入（编辑）档 720p $0.126 / 1080p $0.168；编辑分 1000 为 AA 编辑榜锚点（无 ±）", "p": "Kling AI", "pdate": "2026-12-20", "pr": 0.112, "psrc": "官方价", "rel": "2026-02-05", "res": "4K", "rp": [null, 0.112, 0.14], "s": 1011, "s2": 1002, "s2e": 12}
+];
+/* 视频榜「新上线」区：已发布但尚未进入 Artificial Analysis 竞技场、无 AA Elo 的模型，不参与排名 */
+var VIDEO_NEW = [
+ {"len": 45, "line": "预览版，会员开放体验、部分企业与开发者 API 接入", "n": "Kling 4.5 Preview", "p": "Kling AI", "pdate": "2026-12-20", "priceNote": "API 刊例 480p $0.066 / 1080p $0.246 每秒（限时价 $0.049 / $0.197）；国内会员限时价 480p ¥0.11 / 1080p ¥0.57 每秒（12-21 到期），海外会员价 $0.014 / $0.072。正式版价格未公布。2026-12-20 复核：AA 文生/图生/编辑三榜仍无此模型，无 AA 分", "psrc": "Kling 官方 API 刊例价", "rel": "2026-12-14", "rp": [0.066, null, 0.246], "specs": [["单次时长", "3–45 秒直出"], ["分辨率", "480p 样片模式 → 1080p 正片（无 720p 档）"], ["提示词", "上限 16,000 tokens"], ["音频", "26 种语言对白与口音"]]},
+ {"len": 30, "line": "火山引擎 FORCE 大会发布，2026-12-18 起 BytePlus API 与 Dreamina 已开放（Flash 版 API 即将开放）", "n": "Dreamina Seedance 2.6", "p": "ByteDance", "pdate": "2026-12-20", "priceNote": "BytePlus 官方刊例（无视频输入）：720p $0.253 / 1080p $0.622 / 4K $1.011 每秒；Flash 版 720p $0.102 / 1080p $0.204 每秒（API 即将开放）。较 2026-12-18 刊例折算值（720p 约 $0.244 / 1080p 约 $0.603）上调约 3–4%，未达 10%。2026-12-20 复核：AA 文生/图生/编辑三榜仍无此模型，无 AA 分", "psrc": "BytePlus ModelArk 官方刊例（按 token 计费折算）", "rel": "2026-12-16", "rp": [null, 0.253, 0.622], "specs": [["单次时长", "4–30 秒（旗舰与 Flash 相同）· 可多轮续接"], ["分辨率", "720p / 1080p / 4K（取消 480p）"], ["版本", "旗舰版 + 同步发布的 Flash 版"], ["API", "BytePlus API 已于 2026-12-18 开放，Dreamina 已可试用；Flash 版 API 即将开放"]]}
+];
+/* 图片榜: s 文生图 Elo, e 误差, edit 编辑榜 Elo, pr $/张（AA 每千张价换算） */
+var IMAGE = [
+ {"cfg": "max", "e": 13, "edit": 1211, "n": "GPT Image 2.6 Sunburst", "p": "OpenAI", "pr": 0.21072, "rel": "2026-11-04", "s": 1266},
+ {"cfg": "max", "e": 11, "edit": 1207, "n": "GPT Image 2.6 Flare", "p": "OpenAI", "pr": 0.21072, "rel": "2026-11-04", "s": 1228},
+ {"cfg": "max", "e": 10, "edit": 1206, "n": "GPT Image 2.5 Sunburst", "p": "OpenAI", "pr": 0.21072, "rel": "2026-09-01", "s": 1227},
+ {"cfg": "max", "e": 10, "edit": 1189, "n": "GPT Image 2.5 Flare", "p": "OpenAI", "pr": 0.21072, "rel": "2026-09-01", "s": 1213},
+ {"cfg": "", "e": 13, "edit": 1189, "n": "Nano Banana 3", "p": "Google", "pr": 0.0336, "rel": "2026-12-08", "s": 1213},
+ {"cfg": "", "e": 12, "edit": 1218, "n": "MAI-Image-2.7", "note": "编辑榜第一", "p": "Microsoft AI", "pr": 0.03482, "rel": "2026-11-17", "s": 1206},
+ {"cfg": "high", "e": 11, "edit": 1145, "n": "GPT Image 2", "p": "OpenAI", "pr": 0.211, "rel": "2026-04-21", "s": 1198},
+ {"cfg": "", "e": 12, "edit": 1161, "n": "FLUX 3.1 Image Fast", "p": "Black Forest Labs", "pr": 0.015, "rel": "2026-12-03", "s": 1185},
+ {"cfg": "", "e": 12, "edit": 1168, "n": "FLUX 3.1 Image Quality", "p": "Black Forest Labs", "pr": 0.03, "rel": "2026-12-03", "s": 1182},
+ {"cfg": "", "e": 12, "edit": 1182, "n": "Kling Image 4.0", "p": "Kling AI", "pr": 0.063, "rel": "2026-11-17", "s": 1177},
+ {"cfg": "", "e": 11, "edit": 1150, "n": "Nano Banana 2.1", "p": "Google", "pr": 0.0336, "rel": "2026-10-06", "s": 1171},
+ {"cfg": "", "e": 11, "edit": 1154, "n": "MAI-Image-2.6", "p": "Microsoft AI", "pr": 0.03891, "rel": "2026-08-14", "s": 1168},
+ {"cfg": "", "e": 11, "edit": 1117, "n": "Grok Imagine Image 2.0", "p": "SpaceXAI", "pr": 0.06, "rel": "2026-08-07", "s": 1165},
+ {"cfg": "", "e": 11, "edit": 1180, "n": "MAI-Image-2.7-Flash", "p": "Microsoft AI", "pr": 0.01024, "rel": "2026-11-17", "s": 1160},
+ {"cfg": "", "e": 12, "edit": null, "n": "Canva Craft", "note": "未进入 AA 编辑榜", "p": "Canva", "pr": 0.03, "rel": "2026-10-22", "s": 1156},
+ {"cfg": "", "e": 10, "edit": 1128, "n": "Nano Banana 2", "p": "Google", "pr": 0.067, "rel": "2026-02-26", "s": 1145},
+ {"cfg": "", "e": 11, "edit": 1156, "n": "Seedream 5.5", "p": "ByteDance", "pr": 0.02, "rel": "2026-11-09", "s": 1135},
+ {"cfg": "", "e": 11, "edit": 1131, "n": "Muse Image", "p": "Meta", "pr": 0.01, "rel": "2026-07-07", "s": 1127},
+ {"cfg": "", "e": 11, "edit": 1146, "n": "MAI-Image-2.6-Flash", "p": "Microsoft AI", "pr": 0.01946, "rel": "2026-09-04", "s": 1124},
+ {"cfg": "", "e": 11, "edit": 1120, "n": "FLUX 3 Image", "p": "Black Forest Labs", "pr": 0.048, "rel": "2026-10-01", "s": 1115},
+ {"cfg": "", "e": 10, "edit": 1138, "n": "Seedream 5.0 Pro", "p": "ByteDance", "pr": 0.09, "rel": "2026-07", "s": 1103},
+ {"cfg": "", "e": 12, "edit": null, "n": "Ming-Image-0.2-Design", "note": "开放权重第一（文生图）；AA 列示价格 Coming soon，未进入 AA 编辑榜", "open": 1, "p": "Ant Group", "pr": null, "rel": "2026-11-28", "s": 1093},
+ {"cfg": "", "e": 11, "edit": 1092, "n": "Qwen-Image-3.0-Pro", "p": "Alibaba", "pr": 0.04, "rel": "2026-07", "s": 1092},
+ {"cfg": "", "e": 13, "edit": 1129, "n": "H3-Image", "note": "开放权重编辑榜第一", "open": 1, "p": "MiniMax", "pr": 0.02179, "rel": "2026-11-11", "s": 1064},
+ {"cfg": "", "e": 11, "edit": 1063, "n": "FLUX 3 Image Klein", "open": 1, "p": "Black Forest Labs", "pr": 0.009, "rel": "2026-10-15", "s": 1038}
+];
+/* 语音榜: s 盲听 Elo, e 误差, clone 克隆榜 Elo, clonee 克隆误差, pr $/百万字符, langs 支持语言数
+   2026-12-18 18:51 复抓 AA Provider Voice / Controlled Voice 两榜统一口径（此前为当日稍早读数，Elo 有小幅漂移） */
+var AUDIO = [
+ {"clone": 1217, "clonee": 15, "e": 18, "langs": 16, "n": "Qwen-Audio-3.1-TTS-Plus", "note": "AA 列示价 $19.31/百万字符；16 种语言另加 20 个中文方言区（方言不计入语言数）", "p": "Alibaba", "pr": 19.31, "rel": "2026-09-24", "s": 1360},
+ {"clone": 1159, "clonee": 10, "e": 13, "langs": 90, "n": "Eleven v4 Turbo", "note": "支持语言官方称 90+ 种（无精确数，表中按 90 计）", "p": "ElevenLabs", "pr": 40, "rel": "2026-09-01", "s": 1345},
+ {"clone": 1175, "clonee": 15, "e": 18, "langs": 68, "n": "Fish Audio S3 Pro", "p": "Fish Audio", "pr": 15, "rel": "2026-12-01", "s": 1342},
+ {"clone": 1159, "clonee": 10, "e": 13, "langs": 90, "n": "Eleven v4", "note": "支持语言官方称 90+ 种（无精确数，表中按 90 计）", "p": "ElevenLabs", "pr": 80, "rel": "2026-09-01", "s": 1342},
+ {"clone": 1137, "clonee": 13, "e": 14, "langs": 6, "n": "StepAudio 3 TTS", "p": "StepFun", "pr": 14, "rel": "2026-11-01", "s": 1310},
+ {"clone": 1248, "clonee": 17, "e": 16, "langs": 43, "n": "MOSS-TTS-2.0-Pro-Preview", "note": "克隆榜第 2（1248±17），仅次于 QwenAudio4-TTS-Preview", "p": "MOSS AI", "pr": 2.99, "rel": "2026-12-15", "s": 1309},
+ {"clone": 1184, "clonee": 13, "e": 14, "langs": 48, "n": "Simba 3.5", "p": "SpeechifyAI", "pr": 6.58, "rel": "2026-11-03", "s": 1299},
+ {"clone": 1160, "clonee": 10, "e": 12, "langs": 44, "n": "Sonic 3.6", "note": "主打实时语音智能体低延迟", "p": "Cartesia", "pr": 49, "rel": "2026-08-27", "s": 1296},
+ {"clone": 1053, "clonee": 11, "e": 11, "langs": 132, "n": "Gemini 3.8 Flash TTS", "p": "Google", "pr": 16.49, "rel": "2026-09-22", "s": 1287},
+ {"clone": 1101, "clonee": 12, "e": 13, "langs": 31, "n": "Lightning V3.1 Pro", "p": "Smallest.ai", "pr": 19.5, "rel": "2026-10", "s": 1282},
+ {"clone": 1072, "clonee": 13, "e": 14, "langs": 83, "n": "Fish Audio Drama 3", "note": "开放权重第一（AA 语音榜）", "open": 1, "p": "Fish Audio", "pr": 15, "rel": "2026-10-13", "s": 1280},
+ {"clone": 1148, "clonee": 10, "e": 12, "langs": 470, "n": "Realtime TTS-2", "note": "支持语言 470 为官方文档全量口径（Tier 1+2 共 94 种、Tier 3 共 376 种）", "p": "Inworld", "pr": 20.83, "rel": "2026-08-31", "s": 1277},
+ {"clone": 1058, "clonee": 11, "e": 11, "langs": 103, "n": "Gemini 3.8 Flash-Lite TTS", "p": "Google", "pr": 11.03, "rel": "2026-09-23", "s": 1270},
+ {"clone": 1130, "clonee": 11, "e": 11, "langs": 16, "n": "Qwen-Audio-3.0-TTS-Plus", "note": "16 种语言另加 20 个中文方言区（方言不计入语言数）", "p": "Alibaba", "pr": 19.31, "rel": "2026-07-20", "s": 1266},
+ {"clone": 1081, "clonee": 10, "e": 10, "langs": 1, "n": "Simba 3.2", "p": "SpeechifyAI", "pr": 6.58, "rel": "2026-07-01", "s": 1256},
+ {"clone": null, "clonee": null, "e": 10, "langs": 8, "n": "Kokoro 82M v1.0", "note": "开放权重；AA 列示价 $0.65/百万字符；未进入 Controlled Voice 克隆榜", "open": 1, "p": "Kokoro", "pr": 0.65, "rel": "2025-01-27", "s": 1060},
+ {"clone": 1263, "clonee": 17, "e": null, "langs": null, "n": "QwenAudio4-TTS-Preview", "note": "Preview；仅 AA Controlled Voice 克隆榜第 1（1263±17，2026-12-20 01:15 UTC 复抓），Provider Voice 盲听榜无此行、无盲听分；阿里官方未公布 API/价格/支持语言数，AA 列示 $19.31/百万字符未核实、不采用", "p": "Alibaba", "pr": null, "rel": "2026-12", "s": null},
+ {"clone": 1215, "clonee": 17, "e": null, "langs": 100, "n": "Seed TTS 3.0", "note": "豆包语音合成模型 3.0（火山引擎，2026-12-01 发布）；AA Controlled Voice 克隆榜第 4（1215±17，1,816 次对比，2026-12-20 01:15 UTC 复抓），与第 3 名 Qwen-Audio-3.1-TTS-Plus（1217±15）统计并列；Provider Voice 盲听榜无此模型、无盲听分。价格 AA 列示 $20/百万字符（BytePlus 国际价），国内火山引擎 1.5 元/万计费字符（汉字按 2 个计费字符）。100+ 语种（表中按 100 计）另加 17 种中文方言，1000+ 官方音色，82 个情感/表达控制标签写进文本即可控制念法，极速/精品两种声音复刻", "p": "ByteDance", "pr": 20, "rel": "2026-12-01", "s": null}
+];
+
+/* 音频创作行（kind:"music"）：create 人声榜 Elo（AA-Music-Vocal v1.1），createe 误差，
+   inst 器乐榜 Elo（AA-Music-Instrumental v1.1，仅详情/对比），mpr 代表价 $/首（口径见 psrc/note）。
+   2026-12-18 实抓 AA 音乐两榜：人声 15 个、器乐 19 个；Seed Audio 1.5 两榜均无分，末尾标无评分。
+   器乐榜独有的 Stable Audio 3 Large/Medium/Small、Stable Audio 2.5、Lyria 2、MusicGen 未收录。 */
+var MUSIC = [
+ {"clone": null, "create": 1166, "createe": 18, "inst": 1144, "inste": 21, "kind": "music", "langs": null, "mpr": 0.15, "n": "Mureka V9.6", "note": "2026-12-19 新进 AA 人声榜第 1（1166±18，2,726 次对比），器乐榜第 2（1144±21，仅差 Suno v6 的 1145±19 一分）；官方 API 价目（platform.mureka.ai/pricing，2026-12-20 查，页面 2026-12-19 12:33 UTC crawl）已列 V9.5/V9.6：自备歌词 $0.15/首、提示词生成歌词 $0.50/首，代表价取自备歌词价；发布日期官方未核实到", "p": "Mureka", "pdate": "2026-12-20", "pr": null, "psrc": "官方API价", "rel": null, "s": null},
+ {"clone": null, "create": 1155, "createe": 16, "inst": null, "inste": null, "kind": "music", "langs": null, "mpr": null, "n": "ACE Music v1", "note": "AA 人声榜第 2（2026-12-19 被新进 Mureka V9.6 超过）；无官方公开 API 价（订阅制，Creator $9.90/月 1000 积分、2 积分/首，折合约 $0.02/首），代表价标未公布；器乐榜无此行。注意与开源的 ACE-Step 不是同一模型", "p": "ACE Studio", "pr": null, "rel": null, "s": null},
+ {"clone": null, "create": 1148, "createe": 15, "inst": 1145, "inste": 19, "kind": "music", "langs": null, "mpr": null, "n": "Suno v6", "note": "器乐榜第一（1145±19）；官方 API 为合作伙伴 beta、无公开价目，代表价标未公布（订阅制 Pro 起）", "p": "Suno", "pr": null, "rel": "2026-09", "s": null},
+ {"clone": null, "create": 1139, "createe": 15, "inst": 1110, "inste": 18, "kind": "music", "langs": null, "mpr": null, "n": "Suno v6-mini", "note": "官方 API 无公开价目，代表价标未公布", "p": "Suno", "pr": null, "rel": null, "s": null},
+ {"clone": null, "create": 1099, "createe": 15, "inst": 1082, "inste": 18, "kind": "music", "langs": null, "mpr": 0.15, "n": "Mureka V9.5", "note": "官方 API 价：自备歌词 $0.15/首，提示词生成歌词 $0.50/首；代表价取自备歌词价", "p": "Mureka", "pdate": "2026-12-18", "pr": null, "psrc": "官方API价", "rel": "2026-09-01", "s": null},
+ {"clone": null, "create": 1087, "createe": 16, "inst": null, "inste": null, "kind": "music", "langs": null, "mpr": null, "n": "Migu Music v1.0", "note": "中国移动咪咕；器乐榜无此行；价格未公布", "p": "Migu", "pr": null, "rel": "2026-12-05", "s": null},
+ {"clone": null, "create": 1062, "createe": 15, "inst": 1078, "inste": 18, "kind": "music", "langs": null, "mpr": 0.045, "n": "Mureka V9", "note": "官方 API 价：自备歌词 $0.045/首，提示词生成 $0.30/首；代表价取自备歌词价", "p": "Mureka", "pdate": "2026-12-18", "pr": null, "psrc": "官方API价", "rel": null, "s": null},
+ {"clone": null, "create": 1054, "createe": 14, "inst": 1069, "inste": 18, "kind": "music", "langs": null, "mpr": 0.08, "n": "Lyria 3.5", "note": "Gemini API 官方价 $0.08/首（付费层）", "p": "Google", "pdate": "2026-12-18", "pr": null, "psrc": "官方API价", "rel": null, "s": null},
+ {"clone": null, "create": 1050, "createe": 15, "inst": 1071, "inste": 18, "kind": "music", "langs": null, "mpr": 0.08, "n": "Lyria 3 Pro", "note": "Gemini API 官方价 $0.08/首（付费层，最长约 3 分钟）", "p": "Google", "pdate": "2026-12-18", "pr": null, "psrc": "官方API价", "rel": null, "s": null},
+ {"clone": null, "create": 1020, "createe": 15, "inst": 1000, "inste": 18, "kind": "music", "langs": null, "mpr": 0.45, "n": "Eleven Music v2.5", "note": "官方 API $0.15/分钟，代表价按 3 分钟一首折算 $0.45/首", "p": "ElevenLabs", "pdate": "2026-12-18", "pr": null, "psrc": "官方API价·3分钟折算", "rel": null, "s": null},
+ {"clone": null, "create": 1008, "createe": 15, "inst": 1009, "inste": 18, "kind": "music", "langs": null, "mpr": 0.45, "n": "Eleven Music v2", "note": "官方 API $0.15/分钟，代表价按 3 分钟一首折算 $0.45/首", "p": "ElevenLabs", "pdate": "2026-12-18", "pr": null, "psrc": "官方API价·3分钟折算", "rel": "2026-05-26", "s": null},
+ {"clone": null, "create": 1001, "createe": 15, "inst": 1017, "inste": 18, "kind": "music", "langs": null, "mpr": null, "n": "Eleven Music", "note": "初代；官方 API 现行价未核实到（v2/v2.5 为 $0.15/分钟），代表价标未公布", "p": "ElevenLabs", "pr": null, "rel": null, "s": null},
+ {"clone": null, "create": 1000, "createe": null, "inst": 1000, "inste": null, "kind": "music", "langs": null, "mpr": 0.15, "n": "MiniMax Music 3.0", "note": "AA 音乐两榜锚点（固定 1000 分）；开放权重（社区许可）；官方 API $0.15/首（最长 5 分钟，2026-08-20 起仅存量付费用户）", "open": 1, "p": "MiniMax", "pdate": "2026-12-18", "pr": null, "psrc": "官方API价", "rel": null, "s": null},
+ {"clone": null, "create": 990, "createe": 15, "inst": 999, "inste": 18, "kind": "music", "langs": null, "mpr": 0.15, "n": "MiniMax Music 2.6", "note": "fal 第三方托管价 $0.15/首", "p": "MiniMax", "pdate": "2026-12-18", "pr": null, "psrc": "fal第三方价", "rel": null, "s": null},
+ {"clone": null, "create": 987, "createe": 15, "inst": 1002, "inste": 18, "kind": "music", "langs": null, "mpr": 0.15, "n": "MiniMax Music 2.5+", "note": "fal 第三方托管价 $0.15/首", "p": "MiniMax", "pdate": "2026-12-18", "pr": null, "psrc": "fal第三方价", "rel": null, "s": null},
+ {"clone": null, "create": 967, "createe": 15, "inst": 986, "inste": 18, "kind": "music", "langs": null, "mpr": null, "n": "Melodia v3", "note": "价格未公布", "p": "Sonauto", "pr": null, "rel": null, "s": null},
+ {"clone": null, "create": null, "createe": null, "inst": null, "inste": null, "kind": "music", "langs": null, "mpr": 0.45, "n": "Seed Audio 1.5", "note": "字节一体化音频创作模型（2026-11-30）：文本/音频/视频参考一次生成对白+音效+环境+音乐，单次最长 6 分钟、多轨分离、30+ 语种视频配音；AA 人声/器乐两榜均无此模型、无创作分，排末尾标无评分，规格见新上线区。OpenRouter 分销价 $0.15/分钟（视频参考 $0.90/分钟、音轨分离 $0.05/轨分钟），代表价按 3 分钟折算 $0.45/首，字节官方刊例未公布", "p": "ByteDance", "pdate": "2026-12-18", "pr": null, "psrc": "OpenRouter价·3分钟折算", "rel": "2026-11-30", "s": null}
+];
+AUDIO = AUDIO.concat(MUSIC);
+/* 语音榜「新上线」区：音频创作模型、无 AA TTS 竞技场评分，不参与盲听/克隆排名 */
+var AUDIO_NEW = [
+ {"line": "一体化音频创作模型（不是纯 TTS）：文本/音频/视频参考一次生成对白+音效+环境+音乐", "n": "Seed Audio 1.5", "p": "ByteDance", "pdate": "2026-12-18", "price": "$0.15/分钟（场景音频）；视频参考 $0.90/分钟、音轨分离 $0.05/轨分钟", "priceNote": "AA 语音盲听（Provider Voice）与克隆（Controlled Voice）两榜均无此模型，AA 音乐生成榜（人声/器乐）亦未见其名次，故不编 TTS 分数、不参与本榜排名；与同门 Seed TTS 3.0（纯语音合成，已入克隆子榜第 4）是两个模型。", "psrc": "OpenRouter 分销价（第三方），字节官方刊例未公布", "rel": "2026-11-30", "specs": [["单次时长", "最长 6 分钟"], ["多轨分离", "人声 / 音效 / 配乐可分轨输出"], ["视频配音", "30+ 语种译配、画音同步"], ["参考输入", "最多 6 段参考音频或参考图"]]}
+];
+/* 上期（2026-12-19）默认排序名次，用于排名涨跌小字；不在表内即本期新进 */
+var PREV_RANKS = {
+ lang: {"Claude Fable 5.2": 1, "GPT-6.3 Astra": 2, "Gemini 4 Neon": 3, "Gemini Helium": 4, "GPT-6.2 Astra": 5, "Gemini 4 Carbon": 6, "Claude Opus 5.5": 7, "Gemini 4 Hydrogen": 8, "GPT-6 Astra": 9, "Claude Fable 5": 10, "GPT-6.2 Sol": 11, "Claude Fable 5.1": 12, "Claude Sonnet 5.5": 13, "GPT-6.1 Sol": 14, "Muse Wonder Full": 15, "Gemini 4 Argon": 16, "GPT-6.1 Terra": 17, "GPT-5.4 Pro": 18, "Kimi K3.1 Pro": 19, "GPT-5.6 Sol": 20, "Claude Opus 5": 21, "Qwen4 Max": 22, "GPT-6 Sol": 23, "GPT-5.5": 24, "Hy4": 25, "Gemini 3.8 Flash": 26, "Muse Wonder": 27, "Muse Spark 1.1": 28, "GPT-5.3-Codex": 29, "MiniMax M4": 30, "Claude Opus 4.6": 31, "GPT-5 Pro": 32, "Muse Spark 1.3": 33, "DeepSeek V4.1 Flash": 34, "Claude Opus 4.7": 35, "Muse Spark (Apr 2026)": 36, "GPT-5.4": 37, "Gemini 3.7 Flash": 38, "DeepSeek V4.1 Flash 1214": 39, "Qwen3.8 Max 0902": 40, "Qwen3.8 Max": 41, "GPT-5.6 Terra": 42, "Kimi K3": 43, "Claude Opus 4.8": 44, "Muse Spark Open": 45, "GLM 5.3 Flash": 46, "Mistral 5 Flash": 47, "Step 5": 48, "Gemini 3.5 Flash": 49, "Gemini 3.1 Pro": 50},
+ video: {"Muse Video 2 (720p)": 1, "PixVerse V7": 2, "HappyWan": 3, "Agnes Video 3.0 Preview": 4, "Utopai X": 5, "Wan 3.0": 6, "MiniMax H3": 7, "Hyperflow H3": 8, "Dreamina Seedance 2.5": 9, "FLUX 3 Max": 10, "MAGI-2": 11, "Gemini Omni Flash 1.2": 12, "MiniMax H3 Max": 13, "HeyGen Video 1": 14, "Kling 4.0": 15, "Dreamina Seedance 2.0": 16, "FLUX 3": 17, "SkyReels V4": 18, "P-Video-2-Pro": 19, "Gemini Omni Flash 1.1": 20, "Pika H3 Flex": 21, "FLUX 3.1 (Quality)": 22, "HappyHorse-1.0": 23, "Kling 3.0 Omni 1080p (Pro)": 24, "Kling 3.0 1080p Pro": 25, "Veo 3.1": 26},
+ image: {"GPT Image 2.6 Sunburst": 1, "GPT Image 2.6 Flare": 2, "GPT Image 2.5 Sunburst": 3, "GPT Image 2.5 Flare": 4, "Nano Banana 3": 5, "MAI-Image-2.7": 6, "GPT Image 2": 7, "FLUX 3.1 Image Fast": 8, "FLUX 3.1 Image Quality": 9, "Kling Image 4.0": 10, "Nano Banana 2.1": 11, "MAI-Image-2.6": 12, "Grok Imagine Image 2.0": 13, "MAI-Image-2.7-Flash": 14, "Canva Craft": 15, "Nano Banana 2": 16, "Seedream 5.5": 17, "Muse Image": 18, "MAI-Image-2.6-Flash": 19, "FLUX 3 Image": 20, "Seedream 5.0 Pro": 21, "Ming-Image-0.2-Design": 22, "Qwen-Image-3.0-Pro": 23, "H3-Image": 24, "FLUX 3 Image Klein": 25},
+ audio: {"Qwen-Audio-3.1-TTS-Plus": 1, "Eleven v4 Turbo": 2, "Eleven v4": 3, "Fish Audio S3 Pro": 4, "StepAudio 3 TTS": 5, "MOSS-TTS-2.0-Pro-Preview": 6, "Simba 3.5": 7, "Sonic 3.6": 8, "Gemini 3.8 Flash TTS": 9, "Lightning V3.1 Pro": 10, "Fish Audio Drama 3": 11, "Realtime TTS-2": 12, "Gemini 3.8 Flash-Lite TTS": 13, "Qwen-Audio-3.0-TTS-Plus": 14, "Simba 3.2": 15, "Kokoro 82M v1.0": 16}
+};
+</script>
+<script>
+"use strict";
+/* ============ 工具函数 ============ */
+var SNAP = new Date("2026-12-20T00:00:00+08:00");
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function trimNum(v){
+  if(v==null) return "—";
+  if(Math.abs(v)>=1) return v.toFixed(2);
+  var s=v.toFixed(5).replace(/0+$/,"").replace(/\.$/,"");
+  return s===""?"0":s;
+}
+function fmtCtx(v){
+  if(v==null) return "—";
+  if(v>=1000000){ var m=v/1000000; return (m%1===0?m:m.toFixed(1))+"M"; }
+  return Math.round(v/1000)+"k";
+}
+function daysAgo(rel){
+  if(!rel) return null;
+  var d=Math.round((SNAP - new Date(rel+"T00:00:00+08:00"))/86400000);
+  return isNaN(d)?null:d;
+}
+/* 能力榜泛化：语言 综合/代码/推理/数学/写作/Agent，视频 文生/图生/编辑，
+   图片 文生图/编辑，语音 盲听/克隆。
+   每个子榜定义在 BOARDS[榜].subs：id/名称/分数字段/误差字段/列标题/单位/无评分文案/
+   涨跌基准 prev/榜首文案与统计/来源行附注。切榜记住各榜上次子榜。 */
+function curSub(){
+  var b=BOARDS[state.board];
+  if(!b.subs) return null;
+  for(var i=0;i<b.subs.length;i++) if(b.subs[i].id===state.sub[state.board]) return b.subs[i];
+  return b.subs[0];
+}
+function subName(){ var u=curSub(); return u?u.name:""; }
+function curScore(r){ var u=curSub(); return u ? r[u.field] : r.s; }
+function curPrice(r){ var u=curSub(); return u&&u.priceField ? r[u.priceField] : r.pr; }
+function curPriceUnit(){ var u=curSub(), b=BOARDS[state.board]; return u&&u.priceUnit ? u.priceUnit : b.priceUnit; }
+function rowsForSub(u){ var b=BOARDS[state.board]; if(!u||!u.scope) return b.rows;
+  return b.rows.filter(function(r){ return (r.kind||"tts")===u.scope; }); }
+function boardRows(){ return rowsForSub(curSub()); }
+function curErr(r){ var u=curSub(); if(!u) return r.e; return u.errField ? r[u.errField] : null; }
+/* 性价比指数 0–100：能力分四成 + 价格六成。
+   不能用分数÷价格：分数只差三成、价格跨数百倍，相除后顺序几乎等于纯价格排序。
+   故先把分数与价格各自在本榜有价有分的模型中归一到 0–100（价格取对数、翻倍等距，
+   便宜者价格分高），再加权合成。按全榜归一，筛选不改变指数。 */
+var valueMemo={};
+function valueOf(r){
+  var sc=curScore(r), pr=curPrice(r);
+  if(sc==null||pr==null||pr<=0) return null;
+  var key=state.board+"|"+state.sub[state.board];
+  var m=valueMemo[key];
+  if(!m){
+    m={sMin:Infinity,sMax:-Infinity,pMin:Infinity,pMax:-Infinity};
+    boardRows().forEach(function(x){
+      var xs=curScore(x), xp=curPrice(x);
+      if(xs==null||xp==null||xp<=0) return;
+      if(xs<m.sMin)m.sMin=xs; if(xs>m.sMax)m.sMax=xs;
+      var lp=Math.log10(xp);
+      if(lp<m.pMin)m.pMin=lp; if(lp>m.pMax)m.pMax=lp;
+    });
+    valueMemo[key]=m;
+  }
+  var sPart=m.sMax>m.sMin?(sc-m.sMin)/(m.sMax-m.sMin)*100:50;
+  var pPart=m.pMax>m.pMin?(m.pMax-Math.log10(pr))/(m.pMax-m.pMin)*100:50;
+  return 0.4*sPart+0.6*pPart;
+}
+function abilityCoverage(){
+  var rows=boardRows(), have=0;
+  rows.forEach(function(r){ if(curScore(r)!=null) have++; });
+  return {have:have,total:rows.length};
+}
+function formatScore(sc){
+  if(sc==null) return "—";
+  var u=curSub();
+  if(state.board==="lang" && u && u.id!=="overall") return String(Math.round(sc));
+  if(BOARDS[state.board].scoreInt) return String(sc);
+  return sc.toFixed(1);
+}
+function barPct(board,r){
+  var sc=curScore(r);
+  if(sc==null) return "0";
+  var top=null;
+  boardRows().forEach(function(x){ var v=curScore(x); if(v!=null&&(top==null||v>top)) top=v; });
+  if(!top) return "0";
+  return Math.max(3,Math.min(100,sc/top*100)).toFixed(1);
+}
+/* 上期（2026-12-19）图生子榜名次；不在表内即本期新进 */
+var PREV_RANKS_VIDEO_I2V = {"PixVerse V7": 1, "HappyWan": 2, "Muse Video 2 (720p)": 3, "Dreamina Seedance 2.5": 4, "MAGI-2": 5, "Bach 1.0 Pro": 6, "Utopai X": 7, "Dreamina Seedance 2.0": 8, "Kling 4.0": 9, "MiniMax H3": 10, "HeyGen Video 1": 11, "SkyReels V4": 12, "Hyperflow H3": 13, "MiniMax H3 Max": 14, "P-Video-2-Pro": 15, "Pika H3 Flex": 16, "Wan 3.0": 17, "Gemini Omni Flash 1.2": 18, "FLUX 3": 19, "FLUX 3 Max": 20, "FLUX 3.1 (Quality)": 21, "Gemini Omni Flash 1.1": 22, "HappyHorse-1.0": 23, "Kling 3.0 Omni 1080p (Pro)": 24, "Kling 3.0 1080p Pro": 25, "Veo 3.1": 26};
+/* 子榜涨跌基准：2026-12-19 期对应子榜名次；不在表内即本期新收录标 NEW */
+var PREV_RANKS_VIDEO_EDIT = {"Muse Video 2 (720p)": 1, "HappyWan": 2, "Wan 3.0": 3, "Bach 1.0 Pro": 4, "Gemini Omni Flash 1.2": 5, "FLUX 3.1 (Quality)": 6, "Dreamina Seedance 2.5": 7, "Hyperflow H3": 8, "Gemini Omni Flash 1.1": 9, "MiniMax H3": 10, "HappyHorse-1.0": 11, "Wan 2.7": 12, "Pika H3 Flex": 13, "Dreamina Seedance 2.0": 14, "Aleph 2.0": 15, "Kling 3.0 Omni 1080p (Pro)": 16};
+var PREV_RANKS_IMAGE_EDIT = {"MAI-Image-2.7": 1, "GPT Image 2.6 Sunburst": 2, "GPT Image 2.6 Flare": 3, "GPT Image 2.5 Sunburst": 4, "GPT Image 2.5 Flare": 5, "Nano Banana 3": 6, "Kling Image 4.0": 7, "MAI-Image-2.7-Flash": 8, "FLUX 3.1 Image Quality": 9, "FLUX 3.1 Image Fast": 10, "Seedream 5.5": 11, "MAI-Image-2.6": 12, "Nano Banana 2.1": 13, "MAI-Image-2.6-Flash": 14, "GPT Image 2": 15, "Seedream 5.0 Pro": 16, "Muse Image": 17, "H3-Image": 18, "Nano Banana 2": 19, "FLUX 3 Image": 20, "Grok Imagine Image 2.0": 21, "Qwen-Image-3.0-Pro": 22, "FLUX 3 Image Klein": 23};
+var PREV_RANKS_AUDIO_CLONE = {"QwenAudio4-TTS-Preview": 1, "MOSS-TTS-2.0-Pro-Preview": 2, "Qwen-Audio-3.1-TTS-Plus": 3, "Seed TTS 3.0": 4, "Simba 3.5": 5, "Fish Audio S3 Pro": 6, "Sonic 3.6": 7, "Eleven v4 Turbo": 8, "Eleven v4": 9, "Realtime TTS-2": 10, "StepAudio 3 TTS": 11, "Qwen-Audio-3.0-TTS-Plus": 12, "Lightning V3.1 Pro": 13, "Simba 3.2": 14, "Fish Audio Drama 3": 15, "Gemini 3.8 Flash-Lite TTS": 16, "Gemini 3.8 Flash TTS": 17};
+var PREV_RANKS_AUDIO_CREATE = {"Mureka V9.6": 1, "ACE Music v1": 2, "Suno v6": 3, "Suno v6-mini": 4, "Mureka V9.5": 5, "Migu Music v1.0": 6, "Mureka V9": 7, "Lyria 3.5": 8, "Lyria 3 Pro": 9, "Eleven Music v2.5": 10, "Eleven Music v2": 11, "Eleven Music": 12, "MiniMax Music 3.0": 13, "MiniMax Music 2.6": 14, "MiniMax Music 2.5+": 15, "Melodia v3": 16};
+/* 当前子榜口径的真实名次（同分按误差小者在前；无评分不编号） */
+function rankMap(){
+  var b=BOARDS[state.board], u=curSub();
+  var langAbility = state.board==="lang" && u && u.id!=="overall";
+  var sorted=boardRows().slice().sort(function(a,c){
+    var va=curScore(a), vb=curScore(c);
+    if(va==null&&vb==null) return 0;
+    if(va==null) return 1;
+    if(vb==null) return -1;
+    if(vb!==va) return vb-va;
+    if(langAbility) return c.s-a.s;
+    var ea=curErr(a), eb=curErr(c);
+    return (ea==null?1e9:ea)-(eb==null?1e9:eb);
+  });
+  var map={}, n=0, lastScore=null, lastRank=0;
+  sorted.forEach(function(r){
+    var sc=curScore(r);
+    if(sc==null) return;
+    n++;
+    if(langAbility && sc===lastScore){ map[r.n]=lastRank; }
+    else { map[r.n]=n; lastRank=n; lastScore=sc; }
+  });
+  return map;
+}
+
+/* ============ 状态 ============ */
+var state = {
+  theme:"dark",
+  board:"lang", sub:{lang:"overall",video:"t2v",image:"t2i",audio:"blind"}, currency:"USD", rate:6.7060,
+  filters:{providers:{}, priceCap:null, open:"all", favOnly:false, q:""},
+  sort:{key:"score", dir:-1},
+  compare:[], expanded:null, favorites:{},
+  cost:{open:false, usage:{lang:10000000,video:600,image:1000,audio:1000000}}
+};
+function emptyFilters(){ return {providers:{}, priceCap:null, open:"all", favOnly:false, q:""}; }
+function favKey(boardId,r){ return boardId+"|"+r.n+"|"+(r.cfg||""); }
+function isFav(r){ return !!state.favorites[favKey(state.board,r)]; }
+function fmtMoney(v){ /* 按当前货币返回 {main, sub} */
+  if(v==null) return {main:"—", sub:""};
+  if(state.currency==="USD") return {main:"$"+trimNum(v), sub:"约 ¥"+trimNum(v*state.rate)};
+  return {main:"¥"+trimNum(v*state.rate), sub:"$"+trimNum(v)};
+}
+function moneyText(v){ var m=fmtMoney(v); return m.main; }
+
+/* ============ 榜单配置 ============ */
+function scoreCell(board,r){
+  var sc=curScore(r), er=curErr(r), u=curSub();
+  if(sc==null) return '<div class="score-cell"><span class="score-v">—</span> <span class="score-none">'+(u?u.noScore:"无评分")+"</span>"+
+    (state.board==="lang"&&u&&u.id!=="overall"?'<span class="score-sub">综合 '+r.s.toFixed(1)+" · 混合价 "+moneyText(r.pr)+"</span>":"")+
+    '<div class="scorebar"><i style="width:0%"></i></div></div>';
+  var err = er!=null ? ' <span class="err">±'+er+"</span>" : "";
+  var sub = (state.board==="lang"&&u&&u.id!=="overall")
+    ? '<span class="score-sub">综合 '+r.s.toFixed(1)+" · 混合价 "+moneyText(r.pr)+"</span>" : "";
+  return '<div class="score-cell"><span class="score-v">'+formatScore(sc)+err+'</span>'+sub+
+    '<div class="scorebar"><i style="width:'+barPct(board,r)+'%"></i></div></div>';
+}
+function priceBadge(board,r){ /* 特殊价格口径（第三方价/官方渠道价等）才在价格格加角标，常规来源见来源行与详情 */
+  if(!r.psrc || (board.stdPsrc && r.psrc===board.stdPsrc)) return "";
+  return '<span class="price-badge" title="价格口径：'+esc(r.psrc)+' · '+(r.pdate||"")+' 核对，逐行来源见行详情">'+esc(r.psrc)+"</span>";
+}
+function priceCell(board,r){
+  var m=fmtMoney(curPrice(r));
+  return '<span class="price-v">'+m.main+"</span>"+priceBadge(board,r)+(m.sub?'<span class="price-sub">'+m.sub+"</span>":"");
+}
+function moneyMain(v){ /* 合并价格格内只显示当前货币，不再逐行附约合人民币 */
+  if(v==null) return null;
+  return state.currency==="USD" ? "$"+trimNum(v) : "¥"+trimNum(v*state.rate);
+}
+function splitLine(k,v,extra){
+  return '<div class="sl"><span class="sk">'+k+'</span>'+
+    (v==null?'<span class="sv na">未公布</span>':'<span class="sv">'+moneyMain(v)+"</span>")+(extra||"")+"</div>";
+}
+function splitCellLang(board,r){ /* 输入/输出/缓存三行小字合成一列 */
+  return '<div class="split-cell">'+
+    splitLine("入",r.io?r.io[0]:null)+
+    splitLine("出",r.io?r.io[1]:null)+
+    splitLine("缓",r.cache!=null?r.cache:null)+
+    priceBadge(board,r)+"</div>";
+}
+function tiersCellVideo(board,r){ /* 480p/720p/1080p 三行小字合成一列，约合人民币只附在 720p 代表档 */
+  var rp=r.rp||[null,null,null];
+  var cny720=(state.currency==="USD"&&rp[1]!=null)?'<span class="scny">≈ ¥'+trimNum(rp[1]*state.rate)+"</span>":"";
+  return '<div class="split-cell">'+
+    splitLine("480p",rp[0])+
+    splitLine("720p",rp[1],cny720)+
+    splitLine("1080p",rp[2])+
+    priceBadge(board,r)+"</div>";
+}
+function valueCell(board,r){
+  var v=valueOf(r);
+  if(v==null) return '<span class="dim">—</span>';
+  return '<span class="cell-main val-v">'+v.toFixed(1)+"</span>";
+}
+function relCell(r){ return r.rel?'<span class="cell-main">'+r.rel+"</span>":'<span class="dim">—</span>'; }
+
+/* columns 中 core:1 为表格固定列；其余字段只进对比覆盖层，次要字段在行详情查看 */
+var BOARDS = {
+ lang:{
+  label:"语言模型", rows:LANG, stdPsrc:"BenchLeader", priceSourceLabel:"BenchLeader 模型页", scoreInt:false, barMin:40, barMax:90,
+  prev:PREV_RANKS.lang, prevTitle:"2026-12-19 期名次", newTitle:"相对 2026-12-19 期新进收录",
+  source:'<b>数据来源：BenchLeader Index</b> · 每小时重建一次（本期为 2026-12-20 重建版，2026-12-20 抓取）· 快照截至 <b>2026-12-20</b>（每模型取最佳配置，名次 ≤49 共 50 个）· 混合价按 3 输入 : 1 输出计 · 输入 / 输出 / 缓存价取自 BenchLeader 模型页（2026-12-20 核对前列与子榜前五持有者共 19 个，其余沿用上期核对值，见页脚），核实不到的标「未公布」 · 50 分为平均水平，±为误差范围，误差重叠即视为打平 · 排名旁涨跌相对 2026-12-19 期',
+  scoreLabel:"综合指数", priceLabel:"混合价", priceUnit:"/ 百万 token", valueBasis:"混合价",
+  subs:[
+   {id:"overall",name:"综合",field:"s",errField:"e",colLabel:"综合",unit:"综合指数",cmpLabel:"综合指数",noScore:"无评分",
+    prev:PREV_RANKS.lang,prevTitle:"2026-12-19 期综合名次",newTitle:"相对 2026-12-19 期新进收录",
+    sourceNote:" · <b>当前为综合能力榜</b>，按 BenchLeader Index 排名；涨跌相对 2026-12-19 期"},
+   {id:"code",name:"代码",field:"code",errField:null,colLabel:"代码",unit:"代码分",cmpLabel:"代码分",noScore:"未公布",
+    prev:null,sourceNote:" · <b>当前为代码能力榜</b>，按 BenchLeader Coding 分类分排名（覆盖 47/50），未公布的 3 个排末尾；同分并列，次序再按综合指数"},
+   {id:"reason",name:"推理",field:"reason",errField:null,colLabel:"推理",unit:"推理分",cmpLabel:"推理分",noScore:"未公布",
+    prev:null,sourceNote:" · <b>当前为推理能力榜</b>，按 BenchLeader Reasoning 分类分排名（覆盖 49/50），未公布的 1 个排末尾；同分并列，次序再按综合指数"},
+   {id:"math",name:"数学",field:"math",errField:null,colLabel:"数学",unit:"数学分",cmpLabel:"数学分",noScore:"未公布",
+    prev:null,sourceNote:" · <b>当前为数学能力榜</b>，按 BenchLeader Maths 分类分排名（覆盖 31/50），未公布的 19 个排末尾；同分并列，次序再按综合指数"},
+   {id:"write",name:"写作代理",field:"write",errField:null,colLabel:"写作代理",unit:"写作代理分",cmpLabel:"写作代理分",noScore:"未公布",
+    prev:null,sourceNote:" · <b>当前为写作能力榜</b>：BenchLeader 无独立写作分类，采用 Human preference（人类偏好）分类分作代理（覆盖 19/50，以 Arena Text 人类偏好为主），未公布的 31 个排末尾；同分并列，次序再按综合指数"},
+   {id:"agent",name:"Agent",field:"agent",errField:null,colLabel:"Agent",unit:"Agent 分",cmpLabel:"Agent 分",noScore:"未公布",
+    prev:null,sourceNote:" · <b>当前为 Agent 能力榜</b>，按 BenchLeader Agents &amp; tools 分类分排名（覆盖 44/50），未公布的 6 个排末尾；同分并列，次序再按综合指数"}
+  ],
+  champLine:"以 86.3 居第一，领先 GPT-6.3 Astra 3.4 分，两者误差仍重叠、视为打平；昨日新进第 4 的 Gemini Helium 本期跌至 76.2、并列第 8，前五由 GPT-6.2 Astra 与 Claude Opus 5.5 补位。",
+  champStats:function(r){ return [
+    {k:"综合指数",v:r.s.toFixed(1),gold:1},
+    {k:"混合价",v:moneyText(r.pr)},
+    {k:"速度",v:r.sp==null?"—":r.sp},
+    {k:"上下文",v:fmtCtx(r.ctx)}];},
+  useOptions:["编程","智能体","便宜","长上下文","高速"],
+  tagOf:function(r){ var t=(r.tags||[]).slice();
+    if(r.pr!=null&&r.pr<=2) t.push("便宜");
+    if(r.ctx>=1000000) t.push("长上下文");
+    if(r.sp!=null&&r.sp>=150) t.push("高速");
+    return t; },
+  columns:[
+    {key:"score",label:"综合",core:1,sort:function(r){return curScore(r);},cell:function(b,r){return scoreCell(b,r);},
+     cmp:{label:"综合指数",best:"max",bar:1,get:function(r){var sc=curScore(r),er=curErr(r);return{disp:sc==null?"未公布":formatScore(sc)+(er!=null?" ±"+er:""),num:sc};}}},
+    {key:"dim_overall",dim:"overall",
+     cmp:{label:"综合指数",best:"max",get:function(r){return{disp:r.s.toFixed(1)+(r.e!=null?" ±"+r.e:""),num:r.s};}}},
+    {key:"dim_code",dim:"code",
+     cmp:{label:"代码分",best:"max",get:function(r){return{disp:r.code==null?"未公布":String(r.code),num:r.code};}}},
+    {key:"dim_reason",dim:"reason",
+     cmp:{label:"推理分",best:"max",get:function(r){return{disp:r.reason==null?"未公布":String(r.reason),num:r.reason};}}},
+    {key:"dim_math",dim:"math",
+     cmp:{label:"数学分",best:"max",get:function(r){return{disp:r.math==null?"未公布":String(r.math),num:r.math};}}},
+    {key:"dim_write",dim:"write",
+     cmp:{label:"写作代理分",best:"max",get:function(r){return{disp:r.write==null?"未公布":String(r.write),num:r.write};}}},
+    {key:"dim_agent",dim:"agent",
+     cmp:{label:"Agent 分",best:"max",get:function(r){return{disp:r.agent==null?"未公布":String(r.agent),num:r.agent};}}},
+    {key:"price",label:"混合价",unit:"/ 百万 token",core:1,ascFirst:1,sort:function(r){return r.pr;},cell:function(b,r){return priceCell(b,r);},
+     cmp:{label:"混合价 /百万 token",best:"min",get:function(r){return{disp:moneyText(r.pr),num:r.pr};}}},
+    {key:"split",label:"拆分价",unit:"入/出/缓 · 按输入价排序",core:1,ascFirst:1,sort:function(r){return r.io?r.io[0]:null;},cell:function(b,r){return splitCellLang(b,r);}},
+    {key:"pin",
+     cmp:{label:"输入价 /百万 token",best:"min",get:function(r){return{disp:r.io?moneyText(r.io[0]):"未公布",num:r.io?r.io[0]:null};}}},
+    {key:"pout",
+     cmp:{label:"输出价 /百万 token",best:"min",get:function(r){return{disp:r.io?moneyText(r.io[1]):"未公布",num:r.io?r.io[1]:null};}}},
+    {key:"pcache",
+     cmp:{label:"缓存价 /百万 token",best:"min",get:function(r){return{disp:r.cache!=null?moneyText(r.cache):"未公布",num:r.cache!=null?r.cache:null};}}},
+    {key:"value",label:"性价比",unit:"0–100 · 分4价6",core:1,sort:function(r){return valueOf(r);},cell:function(b,r){return valueCell(b,r);},
+     cmp:{label:"性价比",best:"max",get:function(r){var v=valueOf(r);return{disp:v==null?"—":v.toFixed(1),num:v};}}},
+    {key:"rel",label:"发布",core:1,sort:function(r){return r.rel;},cell:function(b,r){return relCell(r);},
+     cmp:{label:"发布日期",best:null,get:function(r){return{disp:r.rel||"—",num:null};}}},
+    {key:"speed",
+     cmp:{label:"速度 tok/s",best:"max",get:function(r){return{disp:r.sp==null?"—":String(r.sp),num:r.sp};}}},
+    {key:"ctx",
+     cmp:{label:"上下文",best:"max",get:function(r){return{disp:fmtCtx(r.ctx),num:r.ctx};}}},
+    {key:"open",
+     cmp:{label:"开放权重",best:"yes",get:function(r){return{disp:r.open?"是":"否",num:r.open?1:0};}}},
+    {key:"psrc",
+     cmp:{label:"价格来源",best:null,get:function(r){return{disp:r.psrc?(r.psrc+" · "+(r.pdate||"")):"未公布",num:null};}}}
+  ],
+  detail:function(r,board){
+    var items=[
+      {k:"提供商",v:r.p},{k:"配置档位",v:r.cfg||"默认"},
+      {k:"综合指数",v:r.s.toFixed(1)+(r.e!=null?" ±"+r.e:"")},
+      {k:"混合价",v:r.pr!=null?moneyText(r.pr)+" /百万 token":"未公布"},
+      {k:"性价比（"+subName()+"）",v:(function(){var v=valueOf(r);return v==null?"—":v.toFixed(1)+" / 100";})()},
+      {k:"速度",v:r.sp==null?"—":r.sp+" tok/s"},
+      {k:"上下文",v:fmtCtx(r.ctx)},
+      {k:"开放权重",v:r.open?"是":"否"},
+      {k:"发布日期",v:r.rel||"—"},
+      {k:"最近测评",v:r.upd||"—"}
+    ];
+    items.push({k:"代码分",v:r.code==null?"未公布":String(r.code)});
+    items.push({k:"推理分",v:r.reason==null?"未公布":String(r.reason)});
+    items.push({k:"数学分",v:r.math==null?"未公布":String(r.math)});
+    items.push({k:"写作代理分",v:r.write==null?"未公布":String(r.write)+"（Human preference）"});
+    items.push({k:"Agent 分",v:r.agent==null?"未公布":String(r.agent)});
+    if(state.cost.open) items.push({k:"月成本估算",v:monthlyCost(r)==null?"未公布价，无法估算":costText(monthlyCost(r))+" /月"});
+    items.push({k:"输入价",v:r.io?moneyText(r.io[0])+" /百万 token":"未公布"});
+    items.push({k:"输出价",v:r.io?moneyText(r.io[1])+" /百万 token":"未公布"});
+    items.push({k:"缓存价（缓存输入）",v:r.cache!=null?moneyText(r.cache)+" /百万 token":"未公布"});
+    items.push({k:"价格来源",v:r.psrc?r.psrc+" · "+(r.pdate||""):"未公布"});
+    if(r.pnote) items.push({k:"价格备注",v:r.pnote});
+    var leader=board.rows[0];
+    var tie = (!curSub()||curSub().id==="overall") && r!==leader && r.e!=null && leader.e!=null && (leader.s-r.s)<=(r.e+leader.e);
+    return {items:items, note: tie?"与榜首的误差范围重叠，质量视为打平——选它还是榜首，看价格和速度。":(r.note||"")};
+  }
+ },
+ video:{
+  label:"视频模型", rows:VIDEO, stdPsrc:"官方价", priceSourceLabel:"各家官方定价页或官方渠道价（特殊口径在价格格标注）", scoreInt:true, barMin:900, barMax:1300,
+  source:'<b>数据来源：Artificial Analysis 视频竞技场</b> AA-Video-T2V / I2V v2.1（带音频，盲测 Elo，Kling 3.0 1080p Pro 锚定 1000 分）与 AA-Video-Editing v1.2（编辑 Elo，共 16 条）· 2026-12-20 直接抓取 AA 榜单，收录文生榜前 19 名加锚点与 Veo 3.1，另加编辑榜独有 8 个模型，共 29 行（编辑榜 16 条全部收录）· 价格按 480p / 720p / 1080p 分档列示（每秒价，无视频输入），逐行来源见行详情、特殊口径在价格格标注；官方只公布其他档位（如 768p / 2K）的，对应档标「未公布」并在行详情说明',
+  scoreLabel:"综合质量", priceLabel:"代表价", priceUnit:"/ 秒", valueBasis:"代表价",
+  subs:[
+   {id:"t2v",name:"文生视频",field:"s",errField:"e",colLabel:"文生视频",unit:"文生 Elo",cmpLabel:"文生视频 Elo",noScore:"无文生评分",
+    prev:PREV_RANKS.video,prevTitle:"2026-12-19 期文生名次",newTitle:"相对 2026-12-19 期新进收录",
+    sourceNote:" · <b>当前为文生视频子榜</b>，按文生 Elo 排名，无文生评分的模型排末尾标「无评分」；涨跌相对 2026-12-19 期文生名次",
+    champLine:"12-16 发布即登顶文生榜，领先第二名约 51 分、误差不重叠；仅 720p 一档，图生 1185 接近最高档，编辑 1255 亦居第一。",
+    champStats:function(r){ return [
+      {k:"文生 Elo",v:r.s,gold:1},
+      {k:"图生 Elo",v:r.s2==null?"—":r.s2},
+      {k:"价格 /秒",v:moneyText(r.pr)},
+      {k:"最长",v:r.len==null?"—":r.len+"s"}];}},
+   {id:"i2v",name:"图生视频",field:"s2",errField:"s2e",colLabel:"图生视频",unit:"图生 Elo",cmpLabel:"图生视频 Elo",noScore:"无图生评分",
+    prev:PREV_RANKS_VIDEO_I2V,prevTitle:"2026-12-19 期图生名次",newTitle:"相对 2026-12-19 期新进收录",
+    sourceNote:" · <b>当前为图生视频子榜</b>，按图生 Elo 排名；榜首 HappyWan 与 PixVerse V7 同为 1186 并列最高档（同分按误差小者在前，PixVerse V7 列前），无图生评分的模型排末尾标「无评分」；涨跌相对 2026-12-19 期图生名次",
+    champLine:"与 HappyWan 同为 1186 并列图生最高档，误差 ±13 小于 HappyWan 的 ±16，故列在前面；文生 1209 居第二。",
+    champStats:function(r){ return [
+      {k:"图生 Elo",v:r.s2,gold:1},
+      {k:"并列",v:"HappyWan 1186"},
+      {k:"文生 Elo",v:r.s},
+      {k:"价格 /秒",v:moneyText(r.pr)}];}},
+   {id:"vedit",name:"视频编辑",field:"edit",errField:"edite",colLabel:"视频编辑",unit:"编辑 Elo",cmpLabel:"视频编辑 Elo",noScore:"无编辑评分",
+    prev:PREV_RANKS_VIDEO_EDIT,prevTitle:"2026-12-19 期视频编辑名次",newTitle:"相对 2026-12-19 期新进收录",
+    sourceNote:" · <b>当前为视频编辑子榜</b>，按编辑 Elo 排名（AA 编辑榜 16 条全部收录），无编辑评分的 13 行排末尾标「无评分」；涨跌相对 2026-12-19 期视频编辑名次",
+    champLine:"编辑 Elo 第一（1255±11），HappyWan 1245±14 第二——文生与编辑双榜首。",
+    champStats:function(r){ return [
+      {k:"编辑 Elo",v:r.edit,gold:1},
+      {k:"第二",v:"HappyWan 1245"},
+      {k:"文生 Elo",v:r.s},
+      {k:"价格 /秒",v:moneyText(r.pr)}];}}
+  ],
+  useOptions:["图生视频","视频编辑","原生音频","长视频","低价"],
+  tagOf:function(r){ var t=[];
+    if(r.s2!=null) t.push("图生视频");
+    if(r.edit!=null) t.push("视频编辑");
+    if(r.audio) t.push("原生音频");
+    if(r.len!=null&&r.len>=15) t.push("长视频");
+    if(r.pr!=null&&r.pr<=0.1) t.push("低价");
+    return t; },
+  columns:[
+    {key:"score",label:"综合质量",unit:"文生 Elo",core:1,sort:function(r){return curScore(r);},cell:function(b,r){return scoreCell(b,r);},
+     cmp:{label:"文生视频 Elo",best:"max",bar:1,get:function(r){var sc=curScore(r),er=curErr(r);return{disp:sc==null?"—（"+curSub().noScore+"）":String(sc)+(er!=null?" ±"+er:""),num:sc};}}},
+    {key:"price",sort:function(r){return r.pr;}},
+    {key:"tiers",label:"三档价",unit:"/ 秒 · 按720p排序，无720p按代表价",core:1,ascFirst:1,sort:function(r){return r.rp&&r.rp[1]!=null?r.rp[1]:r.pr;},cell:function(b,r){return tiersCellVideo(b,r);}},
+    {key:"p480",
+     cmp:{label:"480p 价格 /秒",best:"min",get:function(r){return{disp:r.rp&&r.rp[0]!=null?moneyText(r.rp[0]):"未公布",num:r.rp?r.rp[0]:null};}}},
+    {key:"p720",
+     cmp:{label:"720p 价格 /秒",best:"min",get:function(r){return{disp:r.rp&&r.rp[1]!=null?moneyText(r.rp[1]):"未公布",num:r.rp?r.rp[1]:null};}}},
+    {key:"p1080",
+     cmp:{label:"1080p 价格 /秒",best:"min",get:function(r){return{disp:r.rp&&r.rp[2]!=null?moneyText(r.rp[2]):"未公布",num:r.rp?r.rp[2]:null};}}},
+    {key:"value",label:"性价比",unit:"0–100 · 分4价6",core:1,sort:function(r){return valueOf(r);},cell:function(b,r){return valueCell(b,r);},
+     cmp:{label:"性价比",best:"max",get:function(r){var v=valueOf(r);return{disp:v==null?"—":v.toFixed(1),num:v};}}},
+    {key:"len",label:"最长时长",unit:"单次生成",core:1,sort:function(r){return r.len;},
+     cell:function(b,r){return r.len==null?'<span class="dim">—</span>':'<span class="cell-main">'+r.len+"s</span>";},
+     cmp:{label:"最长时长",best:"max",get:function(r){return{disp:r.len==null?"—":r.len+"s",num:r.len};}}},
+    {key:"rel",label:"发布",core:1,sort:function(r){return r.rel;},cell:function(b,r){return relCell(r);},
+     cmp:{label:"发布日期",best:null,get:function(r){return{disp:r.rel||"—",num:null};}}},
+    {key:"dim_t2v",dim:"t2v",
+     cmp:{label:"文生视频 Elo",best:"max",get:function(r){return{disp:r.s==null?"—（无文生评分）":String(r.s)+(r.e!=null?" ±"+r.e:""),num:r.s};}}},
+    {key:"dim_i2v",dim:"i2v",
+     cmp:{label:"图生视频 Elo",best:"max",get:function(r){return{disp:r.s2==null?"—（无图生评分）":String(r.s2)+(r.s2e!=null?" ±"+r.s2e:""),num:r.s2};}}},
+    {key:"dim_vedit",dim:"vedit",
+     cmp:{label:"视频编辑 Elo",best:"max",get:function(r){return{disp:r.edit==null?"—（无编辑评分）":String(r.edit)+(r.edite!=null?" ±"+r.edite:""),num:r.edit};}}},
+    {key:"res",
+     cmp:{label:"最高分辨率",best:null,get:function(r){return{disp:r.res||"—",num:null};}}},
+    {key:"audio",
+     cmp:{label:"原生音频",best:"yes",get:function(r){return{disp:r.audio==null?"—":(r.audio?"支持":"不支持"),num:r.audio?1:0};}}},
+    {key:"open",
+     cmp:{label:"开放权重",best:"yes",get:function(r){return{disp:r.open?"是":"否",num:r.open?1:0};}}},
+    {key:"psrc",
+     cmp:{label:"价格来源",best:null,get:function(r){return{disp:r.psrc?(r.psrc+" · "+(r.pdate||"")):"未公布",num:null};}}}
+  ],
+  detail:function(r){ var items=[
+      {k:"提供商",v:r.p},
+      {k:"文生视频 Elo",v:r.s==null?"—（无文生评分）":r.s+(r.e!=null?" ±"+r.e:"")},
+      {k:"图生视频 Elo",v:r.s2==null?"—（无图生评分）":r.s2+(r.s2e!=null?" ±"+r.s2e:"")},
+      {k:"视频编辑 Elo",v:r.edit==null?"—（无编辑评分）":r.edit+(r.edite!=null?" ±"+r.edite:"")},
+      {k:"代表价",v:r.pr!=null?moneyText(r.pr)+" /秒":"未公布"},
+      {k:"性价比（"+subName()+"）",v:(function(){var v=valueOf(r);return v==null?"—":v.toFixed(1)+" / 100";})()},
+      {k:"最长时长",v:r.len==null?"—":r.len+"s"},
+      {k:"最高分辨率",v:r.res||"—"},
+      {k:"原生音频",v:r.audio==null?"—":(r.audio?"支持":"不支持")},
+      {k:"开放权重",v:r.open?"是（受限许可）":"否"},
+      {k:"发布日期",v:r.rel||"—"},
+      {k:"价格来源",v:r.psrc?r.psrc+" · "+(r.pdate||""):"—"},
+      {k:"480p 价",v:r.rp&&r.rp[0]!=null?moneyText(r.rp[0])+" /秒":"未公布"},
+      {k:"720p 价",v:r.rp&&r.rp[1]!=null?moneyText(r.rp[1])+" /秒":"未公布"},
+      {k:"1080p 价",v:r.rp&&r.rp[2]!=null?moneyText(r.rp[2])+" /秒":"未公布"}];
+    if(state.cost.open) items.push({k:"月成本估算",v:monthlyCost(r)==null?"未公布价，无法估算":costText(monthlyCost(r))+" /月"});
+    if(r.note) items.push({k:"价格备注",v:r.note});
+    if(r.scoreNote) items.push({k:"分数来源",v:r.scoreNote});
+    if(r.features) items.push({k:"特性",v:r.features});
+    return {items:items,note:r.foot||""}; }
+ },
+ image:{
+  label:"图片模型", rows:IMAGE, priceSourceLabel:"Artificial Analysis 列示价（每千张价换算为每张）", scoreInt:true, barMin:950, barMax:1300,
+  source:'<b>数据来源：Artificial Analysis 图片竞技场</b> AA-Image-T2I / Editing v2.1（盲测 Elo，FLUX.2 [dev] 锚定 1000 分）· 价格为 AA 列示的每千张价换算为每张 · 快照截至 <b>2026-12-20</b>，直接抓取 AA 榜单，共 25 行',
+  scoreLabel:"综合质量", priceLabel:"价格", priceUnit:"/ 张", valueBasis:"价格",
+  subs:[
+   {id:"t2i",name:"文生图",field:"s",errField:"e",colLabel:"文生图",unit:"文生图 Elo",cmpLabel:"文生图 Elo",noScore:"无文生图评分",
+    prev:PREV_RANKS.image,prevTitle:"2026-12-19 期文生图名次",newTitle:"相对 2026-12-19 期新进收录",
+    sourceNote:" · <b>当前为文生图子榜</b>，按文生图 Elo 排名；涨跌相对 2026-12-19 期文生图名次",
+    champLine:"文生图 Elo 第一（1266 ±13），领先第二名 38 分；代价是每张价格也是全场最高一档。",
+    champStats:function(r){ return [
+      {k:"文生图 Elo",v:r.s,gold:1},
+      {k:"编辑 Elo",v:r.edit==null?"—":r.edit},
+      {k:"价格 /张",v:moneyText(r.pr)},
+      {k:"发布",v:r.rel||"—"}];}},
+   {id:"iedit",name:"图片编辑",field:"edit",errField:null,colLabel:"图片编辑",unit:"编辑 Elo",cmpLabel:"图片编辑 Elo",noScore:"无编辑评分",
+    prev:PREV_RANKS_IMAGE_EDIT,prevTitle:"2026-12-19 期图片编辑名次",newTitle:"相对 2026-12-19 期新进收录",
+    sourceNote:" · <b>当前为图片编辑子榜</b>，按编辑 Elo 排名，Canva Craft、Ming-Image-0.2-Design 无编辑评分排末尾标「无评分」；涨跌相对 2026-12-19 期图片编辑名次",
+    champLine:"编辑 Elo 第一（1218），压过文生图榜首 GPT Image 2.6 Sunburst 的编辑分 1211；每张价格约其六分之一。",
+    champStats:function(r){ return [
+      {k:"编辑 Elo",v:r.edit,gold:1},
+      {k:"文生图 Elo",v:r.s},
+      {k:"价格 /张",v:moneyText(r.pr)},
+      {k:"发布",v:r.rel||"—"}];}}
+  ],
+  useOptions:["支持编辑","低价"],
+  tagOf:function(r){ var t=[];
+    if(r.edit!=null) t.push("支持编辑");
+    if(r.pr!=null&&r.pr<=0.02) t.push("低价");
+    return t; },
+  columns:[
+    {key:"score",label:"综合质量",unit:"文生图 Elo",core:1,sort:function(r){return curScore(r);},cell:function(b,r){return scoreCell(b,r);},
+     cmp:{label:"文生图 Elo",best:"max",bar:1,get:function(r){var sc=curScore(r),er=curErr(r);return{disp:sc==null?"—（"+curSub().noScore+"）":String(sc)+(er!=null?" ±"+er:""),num:sc};}}},
+    {key:"price",label:"价格",unit:"/ 张",core:1,ascFirst:1,sort:function(r){return r.pr;},cell:function(b,r){return priceCell(b,r);},
+     cmp:{label:"价格 /张",best:"min",get:function(r){return{disp:moneyText(r.pr),num:r.pr};}}},
+    {key:"value",label:"性价比",unit:"0–100 · 分4价6",core:1,sort:function(r){return valueOf(r);},cell:function(b,r){return valueCell(b,r);},
+     cmp:{label:"性价比",best:"max",get:function(r){var v=valueOf(r);return{disp:v==null?"—":v.toFixed(1),num:v};}}},
+    {key:"rel",label:"发布",core:1,sort:function(r){return r.rel;},cell:function(b,r){return relCell(r);},
+     cmp:{label:"发布日期",best:null,get:function(r){return{disp:r.rel||"—",num:null};}}},
+    {key:"dim_t2i",dim:"t2i",
+     cmp:{label:"文生图 Elo",best:"max",get:function(r){return{disp:r.s==null?"—（无文生图评分）":String(r.s)+(r.e!=null?" ±"+r.e:""),num:r.s};}}},
+    {key:"dim_iedit",dim:"iedit",
+     cmp:{label:"图片编辑 Elo",best:"max",get:function(r){return{disp:r.edit==null?"—（无编辑评分）":String(r.edit),num:r.edit};}}},
+    {key:"open",
+     cmp:{label:"开放权重",best:"yes",get:function(r){return{disp:r.open?"是":"否",num:r.open?1:0};}}}
+  ],
+  detail:function(r){ var items=[
+      {k:"提供商",v:r.p},{k:"配置档位",v:r.cfg||"默认"},
+      {k:"文生图 Elo",v:r.s==null?"—（无文生图评分）":r.s+(r.e!=null?" ±"+r.e:"")},
+      {k:"图片编辑 Elo",v:r.edit==null?"—（无编辑评分）":r.edit},
+      {k:"价格",v:r.pr!=null?moneyText(r.pr)+" /张":"未公布"},
+      {k:"性价比（"+subName()+"）",v:(function(){var v=valueOf(r);return v==null?"—":v.toFixed(1)+" / 100";})()},
+      {k:"开放权重",v:r.open?"是":"否"},
+      {k:"发布日期",v:r.rel||"—"}];
+    if(state.cost.open) items.push({k:"月成本估算",v:monthlyCost(r)==null?"未公布价，无法估算":costText(monthlyCost(r))+" /月"});
+    return {items:items,note:r.note||""}; }
+ },
+ audio:{
+  label:"语音模型", rows:AUDIO, priceSourceLabel:"Artificial Analysis 列示价（每百万字符价）", scoreInt:true, barMin:950, barMax:1400,
+  source:'<b>数据来源：Artificial Analysis 语音竞技场</b> Provider Voice 榜（盲听 Elo，各家自有音色）与 Controlled Voice 榜（克隆 Elo，同一组克隆音色）· 价格为 AA 列示的每百万字符价 · 快照截至 <b>2026-12-20</b>，直接抓取 AA 榜单，语音合成 18 行（含克隆榜第一 QwenAudio4-TTS-Preview 与字节 Seed TTS 3.0，两者均无盲听分）+ 音频创作 17 行（AA 音乐人声榜 16 个 + Seed Audio 1.5 无分末尾），tab 计数为两者合计',
+  scoreLabel:"综合质量", priceLabel:"价格", priceUnit:"/ 百万字符", valueBasis:"价格",
+  subs:[
+   {id:"blind",name:"盲听",field:"s",errField:"e",scope:"tts",priceField:"pr",priceUnit:"/ 百万字符",colLabel:"盲听",unit:"盲听 Elo",cmpLabel:"盲听 Elo",noScore:"无盲听评分",
+    prev:PREV_RANKS.audio,prevTitle:"2026-12-19 期盲听名次",newTitle:"相对 2026-12-19 期新进收录",
+    sourceNote:" · <b>当前为盲听子榜</b>，按盲听 Elo 排名，QwenAudio4-TTS-Preview 与 Seed TTS 3.0 无盲听评分排末尾标「无评分」；涨跌相对 2026-12-19 期盲听名次",
+    champLine:"盲听 Elo 第一（1360 ±18），克隆分 1217 升至克隆榜第三；克隆榜第一是同门的 QwenAudio4-TTS-Preview（1263），只在声音克隆子榜居首；MOSS-TTS-2.0-Pro-Preview 克隆分 1248 居第二，字节 Seed TTS 3.0 克隆分 1215 居第四。",
+    champStats:function(r){ return [
+      {k:"盲听 Elo",v:r.s,gold:1},
+      {k:"克隆 Elo",v:r.clone==null?"—":r.clone},
+      {k:"价格",v:moneyText(r.pr)},
+      {k:"发布",v:r.rel||"—"}];}},
+   {id:"clone",name:"声音克隆",field:"clone",errField:"clonee",scope:"tts",priceField:"pr",priceUnit:"/ 百万字符",colLabel:"声音克隆",unit:"克隆 Elo",cmpLabel:"声音克隆 Elo",noScore:"无克隆评分",
+    prev:PREV_RANKS_AUDIO_CLONE,prevTitle:"2026-12-19 期克隆名次",newTitle:"相对 2026-12-19 期新进收录",
+    sourceNote:" · <b>当前为声音克隆子榜</b>，按克隆 Elo 排名，Kokoro 82M v1.0 无克隆评分排末尾标「无评分」；涨跌相对 2026-12-19 期克隆名次",
+    champLine:"克隆 Elo 第一（1263±17，AA Controlled Voice 榜），但无盲听分、官方价格未公布——价格与性价比排序里排末尾；第二 MOSS-TTS-2.0-Pro-Preview（1248），第三 Qwen-Audio-3.1-TTS-Plus（1217），第四字节 Seed TTS 3.0（1215）。",
+    champStats:function(r){ return [
+      {k:"克隆 Elo",v:r.clone,gold:1},
+      {k:"盲听 Elo",v:r.s==null?"—":r.s},
+      {k:"价格",v:r.pr==null?"未公布":moneyText(r.pr)},
+      {k:"发布",v:r.rel||"—"}];}},
+   {id:"create",name:"音频创作",field:"create",errField:"createe",scope:"music",priceField:"mpr",priceUnit:"/ 首",
+    priceSourceLabel:"各家官方 API 每首价（按分钟计费按 3 分钟一首折算，第三方价在价格格标注；订阅制无公开 API 价标未公布）",
+    colLabel:"音频创作",unit:"人声 Elo",cmpLabel:"音频创作 Elo（人声）",noScore:"无创作评分",
+    prev:PREV_RANKS_AUDIO_CREATE,prevTitle:"2026-12-19 期音频创作名次",newTitle:"相对 2026-12-19 期新进收录",
+    sourceNote:" · <b>当前为音频创作子榜</b>，按 AA-Music-Vocal v1.1 人声 Elo 排名（MiniMax Music 3.0 锚定 1000），器乐榜分见行详情/对比；代表价为 $/首（官方 API 价优先，按分钟计费按 3 分钟一首折算，订阅制无公开 API 价标未公布）；Seed Audio 1.5 无 AA 音乐榜评分排末尾标「无评分」，规格见新上线区；涨跌相对 2026-12-19 期音频创作名次",
+    champLine:"人声榜第一（1166 ±18，AA-Music-Vocal v1.1，12-19 新进即登顶），与第二 ACE Music v1（1155）误差重叠、统计并列；器乐榜 1144 居第二、仅差 Suno v6 一分；官方 API 价已公布，自备歌词 $0.15/首。",
+    champStats:function(r){ return [
+      {k:"人声 Elo",v:r.create,gold:1},
+      {k:"器乐 Elo",v:r.inst==null?"—":r.inst},
+      {k:"代表价",v:r.mpr==null?"未公布":moneyText(r.mpr)+"/首"},
+      {k:"发布",v:r.rel||"—"}];}}
+  ],
+  useOptions:["声音克隆","多语言","低价"],
+  tagOf:function(r){ var t=[];
+    if(r.clone!=null) t.push("声音克隆");
+    if(r.langs!=null&&r.langs>=40) t.push("多语言");
+    if(r.kind!=="music"&&r.pr!=null&&r.pr<=15) t.push("低价");
+    return t; },
+  columns:[
+    {key:"score",label:"综合质量",unit:"盲听 Elo",core:1,sort:function(r){return curScore(r);},cell:function(b,r){return scoreCell(b,r);},
+     cmp:{label:"盲听 Elo",best:"max",bar:1,get:function(r){var sc=curScore(r),er=curErr(r);return{disp:sc==null?"—（"+curSub().noScore+"）":String(sc)+(er!=null?" ±"+er:""),num:sc};}}},
+    {key:"price",label:"价格",unit:"/ 百万字符",core:1,ascFirst:1,sort:function(r){return curPrice(r);},cell:function(b,r){return priceCell(b,r);},
+     cmp:{label:"价格",best:"min",get:function(r){var v=curPrice(r);return{disp:v==null?"未公布":moneyText(v)+" "+curPriceUnit(),num:v};}}},
+    {key:"value",label:"性价比",unit:"0–100 · 分4价6",core:1,sort:function(r){return valueOf(r);},cell:function(b,r){return valueCell(b,r);},
+     cmp:{label:"性价比",best:"max",get:function(r){var v=valueOf(r);return{disp:v==null?"—":v.toFixed(1),num:v};}}},
+    {key:"rel",label:"发布",core:1,sort:function(r){return r.rel;},cell:function(b,r){return relCell(r);},
+     cmp:{label:"发布日期",best:null,get:function(r){return{disp:r.rel||"—",num:null};}}},
+    {key:"dim_blind",dim:"blind",
+     cmp:{label:"盲听 Elo",best:"max",get:function(r){return{disp:r.s==null?"—（无盲听评分）":String(r.s)+(r.e!=null?" ±"+r.e:""),num:r.s};}}},
+    {key:"dim_create",dim:"create",
+     cmp:{label:"音频创作 Elo（人声）",best:"max",get:function(r){return{disp:r.create==null?"—（无创作评分）":String(r.create)+(r.createe!=null?" ±"+r.createe:""),num:r.create};}}},
+    {key:"dim_inst",dim:"inst",
+     cmp:{label:"器乐 Elo",best:"max",get:function(r){return{disp:r.inst==null?"—（无器乐评分）":String(r.inst)+(r.inste!=null?" ±"+r.inste:""),num:r.inst};}}},
+    {key:"dim_clone",dim:"clone",
+     cmp:{label:"声音克隆 Elo",best:"max",get:function(r){return{disp:r.clone==null?"—（无克隆评分）":String(r.clone)+(r.clonee!=null?" ±"+r.clonee:""),num:r.clone};}}},
+    {key:"langs",
+     cmp:{label:"支持语言数",best:"max",get:function(r){return{disp:r.langs==null?"—":r.langs+" 种",num:r.langs};}}},
+    {key:"open",
+     cmp:{label:"开放权重",best:"yes",get:function(r){return{disp:r.open?"是":"否",num:r.open?1:0};}}}
+  ],
+  detail:function(r){ var items=r.kind==="music"?[
+      {k:"提供商",v:r.p},
+      {k:"音频创作 Elo（人声）",v:r.create==null?"—（无创作评分）":r.create+(r.createe!=null?" ±"+r.createe:"")},
+      {k:"器乐 Elo",v:r.inst==null?"—（无器乐评分）":r.inst+(r.inste!=null?" ±"+r.inste:"")},
+      {k:"代表价",v:r.mpr!=null?moneyText(r.mpr)+" /首"+(r.psrc?"（"+r.psrc+"）":""):"未公布"},
+      {k:"性价比（"+subName()+"）",v:(function(){var v=valueOf(r);return v==null?"—":v.toFixed(1)+" / 100";})()},
+      {k:"开放权重",v:r.open?"是":"否"},
+      {k:"发布日期",v:r.rel||"—"}]:[
+      {k:"提供商",v:r.p},
+      {k:"盲听 Elo",v:r.s==null?"—（无盲听评分）":r.s+(r.e!=null?" ±"+r.e:"")},
+      {k:"声音克隆 Elo",v:r.clone==null?"—（无克隆评分）":r.clone+(r.clonee!=null?" ±"+r.clonee:"")},
+      {k:"价格",v:r.pr!=null?moneyText(r.pr)+" /百万字符":"未公布"},
+      {k:"性价比（"+subName()+"）",v:(function(){var v=valueOf(r);return v==null?"—":v.toFixed(1)+" / 100";})()},
+      {k:"支持语言",v:r.langs==null?"未公布":r.langs+" 种"},
+      {k:"开放权重",v:r.open?"是":"否"},
+      {k:"发布日期",v:r.rel||"—"}];
+    if(state.cost.open) items.push({k:"月成本估算",v:monthlyCost(r)==null?"未公布价，无法估算":costText(monthlyCost(r))+" /月"});
+    return {items:items,note:r.note||""}; }
+ }
+};
+</script>
+<script>
+"use strict";
+/* ============ 筛选 / 排序（三层互不联动：能力 / 排序 / 筛选） ============ */
+function board(){ return BOARDS[state.board]; }
+function rowKey(r){ return r.n+"|"+(r.cfg||""); }
+function passFilters(boardObj,r,f){
+  f=f||state.filters;
+  var pkeys=Object.keys(f.providers);
+  if(pkeys.length && !f.providers[r.p]) return false;
+  if(f.priceCap!=null && (curPrice(r)==null || curPrice(r)>f.priceCap)) return false;
+  if(f.open==="open" && !r.open) return false;
+  if(f.open==="closed" && r.open) return false;
+  if(f.favOnly && !isFav(r)) return false;
+  if(f.q){
+    var hay=(r.n+" "+r.p).toLowerCase();
+    if(hay.indexOf(f.q.toLowerCase())<0) return false;
+  }
+  return true;
+}
+function visibleRows(){
+  var b=board();
+  var rows=boardRows().filter(function(r){return passFilters(b,r);});
+  var col=null;
+  visibleColumns().concat(b.columns).forEach(function(c){ if(c.key===state.sort.key && c.sort) col=c; });
+  var dir=state.sort.dir;
+  rows.sort(function(a,c){
+    var va,vb;
+    if(state.sort.key==="cost"){ va=monthlyCost(a); vb=monthlyCost(c); }
+    else if(col&&col.sort){ va=col.sort(a); vb=col.sort(c); }
+    else { va=curScore(a); vb=curScore(c); }
+    if(va==null&&vb==null) return (curScore(c)==null?-1e9:curScore(c))-(curScore(a)==null?-1e9:curScore(a));
+    if(va==null) return 1;
+    if(vb==null) return -1;
+    if(typeof va==="string"){ var cmp=dir*va.localeCompare(vb); if(cmp!==0) return cmp; }
+    else if(va!==vb) return dir*(va-vb);
+    if(state.sort.key==="score"){
+      if(state.board==="lang"&&curSub()&&curSub().id!=="overall") return c.s-a.s;
+      var ea=curErr(a), eb=curErr(c);
+      return (ea==null?1e9:ea)-(eb==null?1e9:eb);
+    }
+    return (curScore(c)==null?-1e9:curScore(c))-(curScore(a)==null?-1e9:curScore(a));
+  });
+  return rows;
+}
+
+/* ============ 渲染 ============ */
+var $=function(id){return document.getElementById(id);};
+function renderTabs(){
+  var html="";
+  Object.keys(BOARDS).forEach(function(k){
+    var b=BOARDS[k];
+    html+='<button type="button" class="tab'+(k===state.board?" on":"")+'" data-board="'+k+'">'+b.label+
+      '<span class="cnt">'+b.rows.length+"</span></button>";
+  });
+  $("tabs").innerHTML=html;
+  Array.prototype.forEach.call($("tabs").children,function(btn){
+    btn.addEventListener("click",function(){
+      if(state.board===btn.getAttribute("data-board")) return;
+      state.board=btn.getAttribute("data-board");
+      state.filters=emptyFilters();
+      state.sort={key:"score",dir:-1};
+      state.compare=[]; state.expanded=null;
+      hideCompare();
+      renderAll();
+    });
+  });
+}
+function providerCounts(){
+  var counts={}, order=[];
+  boardRows().forEach(function(r){ if(!counts[r.p]){counts[r.p]=0;order.push(r.p);} counts[r.p]++; });
+  order.sort(function(a,b){return counts[b]-counts[a];});
+  return {counts:counts,order:order};
+}
+function activeFilterCount(){
+  var f=state.filters;
+  return Object.keys(f.providers).length+(f.priceCap!=null?1:0)+(f.open!=="all"?1:0)+
+    (f.favOnly?1:0)+(f.q?1:0);
+}
+function renderFilters(){
+  var b=board(), f=state.filters, pc=providerCounts();
+  var nProv=Object.keys(f.providers).length;
+  var favCount=Object.keys(state.favorites).filter(function(k){return k.indexOf(state.board+"|")===0;}).length;
+  var capVal=f.priceCap==null?"":(state.currency==="USD"?trimNum(f.priceCap):(f.priceCap*state.rate).toFixed(2));
+  var prov=pc.order.map(function(p){
+    return '<label class="f-opt"><input type="checkbox" data-prov="'+esc(p)+'" aria-label="筛选提供商 '+esc(p)+'"'+(f.providers[p]?" checked":"")+
+      '><span class="pdot" style="background:'+pcolor(p)+'"></span><span class="lb">'+esc(p)+'</span><span class="ct">'+pc.counts[p]+"</span></label>";
+  }).join("");
+  $("filters").innerHTML=
+    '<span class="filter-label">筛选</span>'+
+    '<details class="provider-picker" id="providerPicker"><summary>提供商'+(nProv?' <span class="n">已选 '+nProv+'</span>':"")+' <span aria-hidden="true">▾</span></summary>'+
+      '<div class="provider-panel"><div class="pp-note">可多选，组内为「或」；与其它条件叠加为「与」。</div>'+prov+"</div></details>"+
+    '<label class="cap-box">价格上限 <input id="priceCapInput" type="number" min="0" step="any" inputmode="decimal" placeholder="不限" value="'+esc(capVal)+'" aria-label="价格上限" />'+
+      '<span class="cap-unit">'+(state.currency==="USD"?"$":"¥")+" "+esc(curPriceUnit())+"</span></label>"+
+    '<div class="seg" role="group" aria-label="开源或闭源">'+
+      '<button type="button" data-open="all" class="'+(f.open==="all"?"on":"")+'" aria-pressed="'+(f.open==="all"?"true":"false")+'">全部</button>'+
+      '<button type="button" data-open="open" class="'+(f.open==="open"?"on":"")+'" aria-pressed="'+(f.open==="open"?"true":"false")+'">开源</button>'+
+      '<button type="button" data-open="closed" class="'+(f.open==="closed"?"on":"")+'" aria-pressed="'+(f.open==="closed"?"true":"false")+'">闭源</button></div>'+
+    '<button type="button" class="tool-btn fav-toggle'+(f.favOnly?" on":"")+'" id="favOnlyBtn" aria-pressed="'+(f.favOnly?"true":"false")+'">★ 只看收藏'+(favCount?"（"+favCount+"）":"")+"</button>"+
+    '<span class="filter-hit" id="filterHit"></span>'+
+    (activeFilterCount()?'<button type="button" class="clear-btn" id="fClearAll">一键清空</button>':"");
+  Array.prototype.forEach.call($("filters").querySelectorAll("[data-prov]"),function(el){
+    el.addEventListener("change",function(){
+      var p=this.getAttribute("data-prov");
+      if(this.checked) state.filters.providers[p]=1; else delete state.filters.providers[p];
+      var picker=$("providerPicker"), wasOpen=picker&&picker.open;
+      var panel=picker?picker.querySelector(".provider-panel"):null, st=panel?panel.scrollTop:0;
+      renderFilters(); renderTable(); renderChips();
+      var picker2=$("providerPicker");
+      if(picker2&&wasOpen){ picker2.open=true; var panel2=picker2.querySelector(".provider-panel"); if(panel2) panel2.scrollTop=st; }
+    });
+  });
+  var capInput=$("priceCapInput");
+  function applyCap(rerender){
+    if(!rerender&&/[.]$/.test(capInput.value.trim())) return;
+    var v=parseFloat(capInput.value);
+    if(capInput.value.trim()===""||isNaN(v)||v<0) state.filters.priceCap=null;
+    else state.filters.priceCap=state.currency==="USD"?v:v/state.rate;
+    if(rerender) renderFilters();
+    renderTable(); renderChips();
+  }
+  capInput.addEventListener("input",function(){ applyCap(false); });
+  capInput.addEventListener("change",function(){ applyCap(true); });
+  Array.prototype.forEach.call($("filters").querySelectorAll("[data-open]"),function(btn){
+    btn.addEventListener("click",function(){
+      state.filters.open=btn.getAttribute("data-open");
+      renderFilters(); renderTable(); renderChips();
+    });
+  });
+  $("favOnlyBtn").addEventListener("click",function(){
+    state.filters.favOnly=!state.filters.favOnly;
+    renderFilters(); renderTable(); renderChips();
+  });
+  var clear=$("fClearAll");
+  if(clear) clear.addEventListener("click",function(){
+    state.filters=emptyFilters();
+    renderFilters(); renderToolbar(); renderTable(); renderChips();
+  });
+}
+function colLabel(col){
+  var u=curSub();
+  if(u&&col.key==="score") return u.colLabel;
+  return col.label;
+}
+function colUnit(col){
+  var u=curSub();
+  if(u&&col.key==="score") return u.unit;
+  if(u&&col.key==="value") return "0–100 · 分4价6";
+  if(col.key==="price") return curPriceUnit();
+  return col.unit;
+}
+function cmpLabel(col){
+  var u=curSub();
+  if(u&&col.key==="score") return u.cmpLabel;
+  if(u&&col.key==="value") return "性价比（"+u.name+" · 0–100）";
+  if(col.key==="price") return "价格 "+curPriceUnit();
+  return col.cmp.label;
+}
+/* 对比行顺序：当前子榜分数（带分数条）→ 其他维度分数 → 价格等次要字段，不重复当前维度 */
+var COST_COLUMN={
+  key:"cost",label:"月成本",unit:"按计算器用量估算",core:1,
+  cell:function(b,r){ var c=monthlyCost(r);
+    return c==null?'<span class="dim">未公布价</span>':'<span class="price-v">'+costText(c)+'</span><span class="price-sub">/月</span>'; },
+  cmp:{label:"月成本估算",best:"min",get:function(r){var c=monthlyCost(r);return{disp:c==null?"未公布价":costText(c)+" /月",num:c};}}
+};
+function cmpColumns(){
+  var b=board(), u=curSub(), score=null, dims=[], rest=[];
+  b.columns.forEach(function(col){
+    if(!col.cmp) return;
+    if(col.key==="score") score=col;
+    else if(col.dim){ if(!u||col.dim!==u.id) dims.push(col); }
+    else rest.push(col);
+  });
+  var cols=(score?[score]:[]).concat(dims,rest);
+  if(state.cost.open) cols.push(COST_COLUMN);
+  return cols;
+}
+function visibleColumns(){
+  var cols=board().columns.filter(function(c){ return c.core; });
+  if(state.cost.open || state.sort.key==="cost") cols.push(COST_COLUMN);
+  return cols;
+}
+/* 排序胶囊四档；表头点击若与某档 key+方向完全一致，胶囊同步选中，否则无选中态。排序只改顺序，不动能力与筛选。 */
+function sortOption(id){
+  if(id==="value") return {key:"value",dir:-1};
+  if(id==="price") return {key:"price",dir:1};
+  if(id==="rel") return {key:"rel",dir:-1};
+  return {key:"score",dir:-1};
+}
+function activeSortOption(){
+  var ids=["score","value","price","rel"];
+  for(var i=0;i<ids.length;i++){
+    var p=sortOption(ids[i]);
+    if(state.sort.key===p.key&&state.sort.dir===p.dir) return ids[i];
+  }
+  return null;
+}
+function renderToolbar(){
+  var active=activeSortOption();
+  Array.prototype.forEach.call(document.querySelectorAll("[data-sort-opt]"),function(btn){
+    var on=btn.getAttribute("data-sort-opt")===active;
+    btn.classList.toggle("on",on);
+    btn.setAttribute("aria-pressed",on?"true":"false");
+  });
+  if(document.activeElement!==$("fSearch")) $("fSearch").value=state.filters.q;
+}
+function renderChips(){
+  var f=state.filters, chips=[];
+  Object.keys(f.providers).forEach(function(p){ chips.push({t:"提供商："+p,fn:function(){delete state.filters.providers[p];}}); });
+  if(f.priceCap!=null) chips.push({t:"价格上限："+moneyText(f.priceCap)+" "+curPriceUnit(),fn:function(){state.filters.priceCap=null;}});
+  if(f.open!=="all") chips.push({t:f.open==="open"?"仅开源":"仅闭源",fn:function(){state.filters.open="all";}});
+  if(f.favOnly) chips.push({t:"只看收藏",fn:function(){state.filters.favOnly=false;}});
+  if(f.q) chips.push({t:"搜索："+f.q,fn:function(){state.filters.q="";}});
+  var box=$("activeChips");
+  if(!chips.length){ box.innerHTML=""; syncUrl(); return; }
+  box.innerHTML=chips.map(function(c,i){return '<span class="chip">'+esc(c.t)+'<button type="button" data-chip="'+i+'" aria-label="移除 '+esc(c.t)+'">×</button></span>';}).join("")+
+    '<button type="button" class="clear-btn" id="chipClearAll">清空全部</button>';
+  Array.prototype.forEach.call(box.querySelectorAll("[data-chip]"),function(btn){
+    btn.addEventListener("click",function(){
+      chips[Number(btn.getAttribute("data-chip"))].fn();
+      renderFilters(); renderToolbar(); renderTable(); renderChips();
+    });
+  });
+  $("chipClearAll").addEventListener("click",function(){
+    state.filters=emptyFilters();
+    renderFilters(); renderToolbar(); renderTable(); renderChips();
+  });
+  syncUrl();
+}
+function renderChamp(){
+  var b=board(), u=curSub(), ranks=rankMap(), r=null, topScore=null, topCount=0, second=null;
+  var sorted=boardRows().slice().sort(function(a,c){
+    var va=curScore(a), vb=curScore(c);
+    if(va==null&&vb==null) return 0;
+    if(va==null) return 1;
+    if(vb==null) return -1;
+    if(vb!==va) return vb-va;
+    return (c.s||0)-(a.s||0);
+  });
+  sorted.forEach(function(x){
+    var sc=curScore(x);
+    if(sc!=null&&(topScore==null||sc>topScore)){ topScore=sc; topCount=1; }
+    else if(sc!=null&&sc===topScore) topCount++;
+  });
+  r=sorted[0];
+  for(var i=1;i<sorted.length;i++){ if(curScore(sorted[i])!=null && curScore(sorted[i])<topScore){ second=sorted[i]; break; } }
+  if(!r) r=boardRows()[0];
+  var line, stats;
+  if(state.board==="lang" && u && u.id!=="overall"){
+    var cov=abilityCoverage();
+    line=u.name+"能力榜第一（"+formatScore(topScore)+" 分"+(topCount>1?"，"+topCount+" 个模型并列最高分":"")+"）"+
+      (second?"，下一档是 "+second.n+" 的 "+formatScore(curScore(second))+" 分":"")+
+      "；本能力覆盖 "+cov.have+"/"+cov.total+"，未公布的 "+(cov.total-cov.have)+" 个排在末尾。"+
+      (u.id==="write"?"写作分为 Human preference 代理分，请结合详情判断。":"");
+    stats=[
+      {k:u.name+"分",v:formatScore(topScore),gold:1},
+      {k:"综合指数",v:r.s.toFixed(1)},
+      {k:"混合价",v:moneyText(r.pr)},
+      {k:"覆盖",v:cov.have+"/"+cov.total}
+    ];
+  } else {
+    line=u&&u.champLine?u.champLine:b.champLine;
+    var statFn=u&&u.champStats?u.champStats:b.champStats;
+    stats=statFn(r);
+  }
+  var statsHtml=stats.map(function(s){
+    return '<span class="cs"><span class="v'+(s.gold?" gold":"")+'">'+esc(s.v)+'</span><span class="k">'+esc(s.k)+"</span></span>";
+  }).join("");
+  $("champ").innerHTML='<span class="crown">'+(topCount>1?"LEADER · 并列最高档":"LEADER · 本期第一")+'</span><h2>'+esc(r.n)+
+    (r.cfg?' <span class="effort">'+esc(r.cfg)+"</span>":"")+"</h2>"+
+    '<span class="ptag"><span class="pdot" style="background:'+pcolor(r.p)+'"></span>'+esc(r.p)+"</span>"+
+    '<span class="c-line">'+esc(line)+'</span><span class="c-stats">'+statsHtml+"</span>";
+}
+function renderNewZone(){
+  var zone=$("newZone"), rl=$("recentLine");
+  var isVideo=state.board==="video"&&VIDEO_NEW.length, isAudio=state.board==="audio"&&AUDIO_NEW.length;
+  if(!isVideo && !isAudio){ zone.hidden=true; rl.hidden=true; zone.innerHTML=""; rl.innerHTML=""; return; }
+  rl.hidden=false;
+  rl.innerHTML=(isVideo
+    ? "<span>新上线：<b>Kling 4.5 Preview</b>（12-14）· <b>Dreamina Seedance 2.6</b>（12-16，API 已开放），均暂无 AA 评分</span>"
+    : "<span>新上线：<b>Seed Audio 1.5</b>（字节，11-30，音频创作模型），无 AA TTS 评分、不参与盲听/克隆排名</span>")+
+    '<span class="rl-go">定位到新上线区 ↓</span>';
+  rl.onclick=function(){
+    zone.scrollIntoView({behavior:"smooth",block:"center"});
+    zone.classList.add("flash");
+    setTimeout(function(){ zone.classList.remove("flash"); },1600);
+  };
+  zone.hidden=false;
+  var cards=(isVideo?VIDEO_NEW:AUDIO_NEW).map(function(r){
+    var specs=r.specs.map(function(sp){
+      return '<div><div class="k">'+esc(sp[0])+'</div><div class="v">'+esc(sp[1])+"</div></div>";
+    }).join("");
+    return '<article class="nz-card"><div class="m-name">'+esc(r.n)+' <span class="newtag">NEW</span></div>'+
+      '<div class="m-meta"><span class="ptag"><span class="pdot" style="background:'+pcolor(r.p)+'"></span>'+esc(r.p)+"</span>"+
+      '<span class="dim">'+esc(r.rel)+" 发布 · "+esc(r.line)+"</span></div>"+
+      '<span class="nz-warn">'+(isVideo?"暂无 AA 竞技场评分，不参与排名":"音频创作模型 · 无 AA TTS 竞技场评分，不参与盲听/克隆排名")+'</span>'+
+      '<div class="nz-specs">'+specs+"</div>"+
+      '<div class="nz-price">'+(isVideo?"价格 /秒（480p / 720p / 1080p）：":"价格：")+'<span class="pv">'+
+      (r.rp?("480p "+moneyText(r.rp[0])+" · 720p "+moneyText(r.rp[1])+" · 1080p "+moneyText(r.rp[2])):esc(r.price||""))+
+      '</span><span class="price-src">'+esc(r.psrc)+(r.pdate?" · "+r.pdate:"")+"</span>"+
+      (r.priceNote?'<div style="margin-top:6px;font-size:12.5px">'+esc(r.priceNote)+"</div>":"")+"</div></article>";
+  }).join("");
+  zone.innerHTML='<div class="nz-head"><span class="nz-title">新上线</span>'+
+    '<span class="nz-sub">已发布、尚未进入 Artificial Analysis 竞技场的模型——只列规格与价格；其他竞技场分数与 AA 不同尺度，不并入排名</span></div>'+cards;
+}
+function deltaHtml(r,ranks){ /* 相对基准期对应（子）榜名次的涨跌；无当前子榜分不显示 */
+  if(curScore(r)==null) return "";
+  var u=curSub(), b=board();
+  var prevMap=u?u.prev:b.prev, prevTitle=u?u.prevTitle:b.prevTitle, newTitle=u?u.newTitle:b.newTitle;
+  if(!prevMap) return "";
+  var prev=prevMap[r.n];
+  if(prev==null) return '<span class="delta new" title="'+esc(newTitle)+'">NEW</span>';
+  var d=prev-ranks[r.n];
+  if(d>0) return '<span class="delta up" title="相对 '+esc(prevTitle)+'上升 '+d+' 名">↑'+d+"</span>";
+  if(d<0) return '<span class="delta dn" title="相对 '+esc(prevTitle)+'下降 '+(-d)+' 名">↓'+(-d)+"</span>";
+  return '<span class="delta eq" title="相对 '+esc(prevTitle)+'名次持平">—</span>';
+}
+function measureTabs(){
+  var row=$("tabsRow");
+  if(row) document.documentElement.style.setProperty("--tabs-h",row.offsetHeight+"px");
+}
+function updateTableEdges(reset){
+  var wrap=$("tableWrap"), shell=$("tableShell"), table=$("boardTable");
+  if(!wrap||!shell||!table) return;
+  if(window.innerWidth<=820){
+    wrap.classList.remove("scroll-x");
+    shell.classList.remove("can-left","can-right");
+    return;
+  }
+  if(reset) wrap.classList.remove("scroll-x");
+  if(!wrap.classList.contains("scroll-x") && table.scrollWidth>wrap.clientWidth+2){
+    wrap.classList.add("scroll-x");
+  }
+  var max=wrap.scrollWidth-wrap.clientWidth;
+  shell.classList.toggle("can-left",max>2&&wrap.scrollLeft>2);
+  shell.classList.toggle("can-right",max>2&&wrap.scrollLeft<max-2);
+}
+function renderTable(){
+  var b=board(), rows=visibleRows(), cols=visibleColumns();
+  /* thead：名次/模型冻结在左，对比按钮在最右 */
+  var byScore=state.sort.key==="score";
+  var th='<tr><th class="cell-rank" scope="col">'+(byScore?"排名":"顺序")+'</th><th class="cell-model" scope="col">模型</th>';
+  cols.forEach(function(col){
+    var unit=colUnit(col);
+    var label=esc(colLabel(col))+(unit?'<span class="th-unit">'+esc(unit)+"</span>":"");
+    if(col.sort){
+      var active=state.sort.key===col.key;
+      var arr=active?(state.sort.dir===1?"▲":"▼"):"";
+      th+='<th class="sortable" scope="col" data-sort="'+col.key+'"'+(active?' aria-sort="'+(state.sort.dir===1?"ascending":"descending")+'"':"")+">"+esc(colLabel(col))+
+        (arr?' <span class="arr">'+arr+"</span>":"")+
+        (unit?'<span class="th-unit">'+esc(unit)+"</span>":"")+"</th>";
+    } else th+='<th scope="col">'+label+"</th>";
+  });
+  th+='<th class="cell-cmp" scope="col">对比</th></tr>';
+  $("thead").innerHTML=th;
+  Array.prototype.forEach.call($("thead").querySelectorAll("[data-sort]"),function(el){
+    el.addEventListener("click",function(){
+      var k=el.getAttribute("data-sort"), col=null;
+visibleColumns().concat(b.columns).forEach(function(c){ if(c.key===k) col=c;});
+      if(state.sort.key===k) state.sort.dir*=-1;
+      else { state.sort.key=k; state.sort.dir=(col&&col.ascFirst)?1:-1; }
+      renderToolbar(); renderTable(); renderChips();
+    });
+  });
+  /* tbody */
+  var html="", ranks=rankMap();
+  rows.forEach(function(r,i){
+    var key=rowKey(r), pos=i+1;
+    var inCmp=state.compare.indexOf(key)>=0;
+var unscored=curScore(r)==null;
+var rank=ranks[r.n];
+var medal, delta;
+if(byScore){
+  medal=unscored?'<span class="rank-none">'+(state.board==="lang"?"未公布":"无评分")+"</span>"
+  :(rank<=3?'<span class="medal g'+rank+'">'+rank+"</span>":'<span class="rank-n">'+rank+"</span>");
+  delta=deltaHtml(r,ranks);
+} else {
+  medal=pos<=3?'<span class="medal g'+pos+'">'+pos+"</span>":'<span class="rank-n">'+pos+"</span>";
+  delta=unscored?'<span class="delta eq" title="当前能力榜无评分">'+(state.board==="lang"?"未公布":"无评分")+"</span>"
+    :'<span class="delta eq" title="当前能力榜名次">能力#'+rank+"</span>";
+}
+html+='<tr class="mrow'+(inCmp?" sel":"")+(rank===1?" leader-row":"")+'" data-key="'+esc(key)+'">';
+    html+='<td class="cell-rank" data-label="'+(byScore?"排名":"顺序")+'"><span class="rank-cell">'+medal+delta+"</span></td>";
+    var fav=isFav(r);
+html+='<td class="cell-model"><div class="m-name"><button type="button" class="star-btn'+(fav?" on":"")+'" data-fav="'+esc(key)+
+'" aria-pressed="'+(fav?"true":"false")+'" aria-label="'+(fav?"取消收藏 ":"收藏 ")+esc(r.n)+'" title="'+(fav?"取消收藏":"收藏")+'">'+(fav?"★":"☆")+"</button>"+
+'<span>'+esc(r.n)+"</span>"+(r.isNew&&delta.indexOf("NEW")<0?' <span class="newtag">NEW</span>':"")+
+      '<button type="button" class="expand-btn'+(state.expanded===key?" open":"")+'" aria-expanded="'+(state.expanded===key?"true":"false")+
+      '" aria-label="'+(state.expanded===key?"收起 ":"展开 ")+esc(r.n)+' 详情">▾</button></div>'+
+      '<div class="m-meta"><span class="ptag"><span class="pdot" style="background:'+pcolor(r.p)+'"></span>'+esc(r.p)+"</span>"+
+      (r.cfg?'<span class="effort">'+esc(r.cfg)+"</span>":"")+
+      (r.open?'<span class="opentag">开放权重</span>':"")+"</div></td>";
+    cols.forEach(function(col){
+      html+='<td data-label="'+esc(colLabel(col))+'">'+col.cell(b,r)+"</td>";
+    });
+    html+='<td class="cell-cmp" data-label="对比"><button type="button" class="cmp-btn'+(inCmp?" on":"")+
+      '" data-cmp="'+esc(key)+'" aria-pressed="'+(inCmp?"true":"false")+'" aria-label="'+
+      (inCmp?"取消选择 ":"选择 ")+esc(r.n)+' 加入对比">'+(inCmp?"✓ 已选":"＋对比")+"</button></td>";
+    html+="</tr>";
+    if(state.expanded===key){
+      var det=b.detail(r,b);
+      var items=det.items.map(function(it){return '<div><div class="k">'+esc(it.k)+'</div><div class="v">'+esc(it.v)+"</div></div>";}).join("");
+      html+='<tr class="detail-row"><td colspan="'+(cols.length+3)+'"><div class="detail-inner"><div class="detail-grid">'+items+"</div>"+
+        (det.note?'<div class="tie-note">'+esc(det.note)+"</div>":"")+"</div></td></tr>";
+    }
+  });
+  $("tbody").innerHTML=html;
+var empty=$("emptyState");
+empty.hidden=rows.length>0;
+if(!rows.length){
+var relax=[];
+var tests=[
+["providers","放宽提供商",function(f){f.providers={};}],
+["priceCap","取消价格上限",function(f){f.priceCap=null;}],
+["open","取消开源/闭源",function(f){f.open="all";}],
+["favOnly","取消只看收藏",function(f){f.favOnly=false;}],
+["q","清空搜索",function(f){f.q="";}]
+];
+tests.forEach(function(t){
+var active=t[0]==="providers"?Object.keys(state.filters.providers).length>0:
+t[0]==="open"?state.filters.open!=="all":
+t[0]==="q"?!!state.filters.q:state.filters[t[0]]!=null&&state.filters[t[0]]!==false;
+if(!active) return;
+var f2=JSON.parse(JSON.stringify(state.filters)); t[2](f2);
+var n=boardRows().filter(function(r){return passFilters(b,r,f2);}).length;
+if(n>0) relax.push({id:t[0],label:t[1]+"（"+n+" 个）"});
+});
+empty.innerHTML="<h3>没有符合条件的模型</h3><div>当前筛选组合命中 0 个。"+
+(relax.length?"试着放宽其中一条：":"请一键清空后重新筛选。")+"</div>"+
+'<div class="relax-row">'+relax.map(function(x){return '<button type="button" data-relax="'+x.id+'">'+esc(x.label)+"</button>";}).join("")+
+'<button type="button" data-relax="all">一键清空</button></div>';
+Array.prototype.forEach.call(empty.querySelectorAll("[data-relax]"),function(btn){
+btn.addEventListener("click",function(){
+var id=btn.getAttribute("data-relax");
+if(id==="all") state.filters=emptyFilters();
+else if(id==="providers") state.filters.providers={};
+else if(id==="priceCap") state.filters.priceCap=null;
+else if(id==="open") state.filters.open="all";
+else if(id==="favOnly") state.filters.favOnly=false;
+else if(id==="q") state.filters.q="";
+renderFilters(); renderToolbar(); renderTable(); renderChips();
+});
+});
+}
+$("boardTable").style.display=rows.length?"":"none";
+var hit=$("filterHit");
+if(hit) hit.innerHTML="命中 <b>"+rows.length+"</b> / "+boardRows().length;
+var u=curSub();
+var sortNames={value:"性价比指数",price:"代表价",tiers:"720p价",split:"输入价",len:"最长时长",cost:"月成本"};
+var sortNote;
+if(state.sort.key==="score") sortNote=u?"按"+u.unit+"排名，"+u.noScore+"排末尾":"按分数排名";
+else if(state.sort.key==="rel") sortNote="当前按发布日期"+(state.sort.dir===1?"旧→新":"新→旧")+"排序，顺序列为当前顺序、能力#为能力名次";
+else sortNote="当前按"+(sortNames[state.sort.key]||"分数")+(state.sort.dir===1?"低→高":"高→低")+"排序，顺序列为当前顺序、能力#为能力名次";
+$("countLine").textContent="共 "+rows.length+" 个模型（当前能力榜 "+boardRows().length+" 个）"+
+(u?" · 当前能力榜："+u.name+"（"+sortNote+"）":" · "+sortNote)+
+" · 点表头排序（点两次反向）· 点行展开详情 · 星标收藏 · 点「＋对比」加入对比（最多 5 个）";
+  /* row events */
+  Array.prototype.forEach.call($("tbody").querySelectorAll("[data-cmp]"),function(btn){
+    btn.addEventListener("click",function(ev){
+      ev.stopPropagation();
+      var k=btn.getAttribute("data-cmp");
+      var idx=state.compare.indexOf(k);
+      if(idx>=0){
+        state.compare.splice(idx,1);
+      } else {
+        if(state.compare.length>=5){ flashTrayMsg("最多选 5 个"); return; }
+        state.compare.push(k);
+      }
+      var on=state.compare.indexOf(k)>=0;
+      btn.classList.toggle("on",on);
+      btn.textContent=on?"✓ 已选":"＋对比";
+      btn.setAttribute("aria-pressed",on?"true":"false");
+      btn.setAttribute("aria-label",(on?"取消选择 ":"选择 ")+k.split("|")[0]+" 加入对比");
+      var tr=btn.closest?btn.closest("tr"):null;
+      if(tr) tr.classList.toggle("sel",on);
+      renderTray();
+    });
+  });
+  Array.prototype.forEach.call($("tbody").querySelectorAll("[data-fav]"),function(btn){
+btn.addEventListener("click",function(ev){
+ev.stopPropagation();
+var k=btn.getAttribute("data-fav");
+var row=null;
+b.rows.forEach(function(r){ if(rowKey(r)===k) row=r;});
+if(!row) return;
+var fk=favKey(state.board,row);
+if(state.favorites[fk]) delete state.favorites[fk]; else state.favorites[fk]=1;
+renderFilters(); renderTable(); renderChips();
+});
+});
+Array.prototype.forEach.call($("tbody").querySelectorAll("tr.mrow"),function(tr){
+    tr.addEventListener("click",function(){
+      var k=tr.getAttribute("data-key");
+      state.expanded=(state.expanded===k)?null:k;
+      renderTable();
+    });
+  });
+  updateTableEdges(true);
+}
+
+/* ============ 对比 ============ */
+function cmpRows(){
+  var b=board();
+  return state.compare.map(function(k){
+    for(var i=0;i<b.rows.length;i++){ if(rowKey(b.rows[i])===k) return b.rows[i]; }
+    return null;
+  }).filter(Boolean);
+}
+/* 页面底部留白随托盘实际高度走：托盘收起时只留正常留白，
+   显示时留白 = 托盘高 + 其底部偏移 12px（再加 body 的 24px 间距与 safe-area），
+   保证任何内容都能滚出托盘遮挡区 */
+function syncTrayClearance(){
+  var tray=$("tray");
+  var h=tray.hidden?0:tray.offsetHeight+12;
+  document.documentElement.style.setProperty("--tray-clearance",h+"px");
+}
+if(window.ResizeObserver){ new ResizeObserver(syncTrayClearance).observe($("tray")); }
+function renderTray(){
+  var rows=cmpRows();
+  $("tray").hidden=rows.length===0;
+  $("trayCount").textContent=rows.length;
+  $("trayChips").innerHTML=rows.length?rows.map(function(r){
+    return '<span class="t-chip"><span class="tn">'+esc(r.n)+'</span><button type="button" data-unchip="'+esc(rowKey(r))+'" aria-label="移除 '+esc(r.n)+'">×</button></span>';
+  }).join(""):'<span class="t-hint">点行内「＋对比」添加</span>';
+  $("trayClear").style.display=rows.length?"":"none";
+  $("trayGo").classList.toggle("dim-btn",rows.length<2);
+  $("trayGo").setAttribute("aria-disabled",rows.length<2?"true":"false");
+  Array.prototype.forEach.call($("trayChips").querySelectorAll("[data-unchip]"),function(btn){
+    btn.addEventListener("click",function(){
+      var k=btn.getAttribute("data-unchip");
+      state.compare=state.compare.filter(function(x){return x!==k;});
+      renderTray(); renderTable();
+    });
+  });
+  syncTrayClearance();
+}
+var trayMsgTimer=null;
+function flashTrayMsg(msg){
+  $("trayMsg").textContent=msg;
+  if(trayMsgTimer) clearTimeout(trayMsgTimer);
+  trayMsgTimer=setTimeout(function(){ $("trayMsg").textContent=""; },2200);
+}
+function showCompare(){
+  var b=board(), rows=cmpRows();
+  if(rows.length<2){ flashTrayMsg("至少选 2 个模型再对比"); return; }
+  $("cmpSub").textContent=b.label+(curSub()?" · "+subName()+"能力榜":"")+" · "+rows.length+" 个模型并排 · 金色为该行领先者";
+  var cols="minmax(78px,132px) repeat("+rows.length+",minmax(0,1fr))";
+  var html='<div class="cmp-row" style="grid-template-columns:'+cols+'"><div></div>'+
+    rows.map(function(r){
+      return '<div class="cmp-modelhead"><div class="mn">'+esc(r.n)+'</div><div class="m-meta"><span class="ptag"><span class="pdot" style="background:'+pcolor(r.p)+'"></span>'+esc(r.p)+"</span>"+
+      (r.cfg?'<span class="effort">'+esc(r.cfg)+"</span>":"")+"</div></div>";
+    }).join("")+"</div>";
+  cmpColumns().forEach(function(col){
+    var vals=rows.map(function(r){return col.cmp.get(r);});
+    var bestIdx=-1;
+    if(col.cmp.best==="max"||col.cmp.best==="min"||col.cmp.best==="yes"){
+      var nums=vals.map(function(v){return v.num;});
+      var valid=nums.filter(function(x){return x!=null;});
+      if(valid.length>1){
+        var target=col.cmp.best==="min"?Math.min.apply(null,valid):Math.max.apply(null,valid);
+        var count=nums.filter(function(x){return x===target;}).length;
+        if(count===1) bestIdx=nums.indexOf(target);
+      }
+    }
+    html+='<div class="cmp-row" style="grid-template-columns:'+cols+'"><div class="cmp-cellbox"><div class="k">'+esc(cmpLabel(col))+"</div></div>"+
+      vals.map(function(v,i){
+        var bar=col.cmp.bar&&v.num!=null?'<div class="mini-bar"><i style="width:'+barPct(b,rows[i])+'%"></i></div>':"";
+        return '<div class="cmp-cellbox'+(i===bestIdx?" best":"")+'"><div class="v">'+esc(v.disp)+"</div>"+bar+"</div>";
+      }).join("")+"</div>";
+  });
+  var wasOpen=$("compareView").classList.contains("show");
+  var keepScroll=wasOpen?$("cmpPanel").scrollTop:0;
+  $("cmpGrid").innerHTML=html;
+  $("compareView").classList.add("show");
+  document.body.classList.add("cmp-open");
+  $("cmpPanel").scrollTop=keepScroll;
+  if(!wasOpen) $("closeCmp").focus();
+}
+function hideCompare(){
+  if(!$("compareView").classList.contains("show")) return;
+  $("compareView").classList.remove("show");
+  document.body.classList.remove("cmp-open");
+  $("trayGo").focus();
+}
+function copyCompare(){
+  var b=board(), rows=cmpRows();
+  if(rows.length<2) return;
+  var lines=["【模型对比 · "+b.label+(curSub()?" · "+subName()+"能力榜":"")+"】汇率 1 USD = ¥"+state.rate];
+  lines.push("模型："+rows.map(function(r){return r.n+"（"+r.p+"）";}).join(" ｜ "));
+  cmpColumns().forEach(function(col){
+    lines.push(cmpLabel(col)+"："+rows.map(function(r){return col.cmp.get(r).disp;}).join(" ｜ "));
+  });
+  var text=lines.join("\n");
+  function done(){ $("copyMsg").textContent="已复制到剪贴板。"; setTimeout(function(){$("copyMsg").textContent="";},2500); }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ $("copyMsg").textContent="复制失败，请手动选择文本。"; }
+    document.body.removeChild(ta);
+  }
+}
+
+
+/* ============ 散点图：当前（子）榜分数 vs 代表价（价格对数轴） ============ */
+function scatterOpen(){ return $("scatterView").classList.contains("show"); }
+function fmtTick(v){
+  if(v>=100) return String(Math.round(v));
+  if(v>=1) return String(parseFloat(v.toFixed(2)));
+  return String(parseFloat(v.toFixed(4)));
+}
+function renderScatter(){
+  var b=board(), u=curSub();
+  var sym=state.currency==="USD"?"$":"¥", factor=state.currency==="USD"?1:state.rate;
+  $("scatterTitle").textContent="散点图 · "+b.label+(u?" · "+u.name:"");
+  $("scatterUsd").classList.toggle("on",state.currency==="USD");
+  $("scatterCny").classList.toggle("on",state.currency==="CNY");
+  var pts=[], excluded=[];
+  boardRows().forEach(function(r){
+    var sc=curScore(r), pr=curPrice(r);
+    if(pr!=null&&pr>0&&sc!=null) pts.push({r:r,sc:sc,price:pr*factor,value:valueOf(r)});
+    else excluded.push(r.n);
+  });
+  $("scatterSub").textContent="当前能力榜 "+boardRows().length+" 个 · 入图 "+pts.length+" 个 · 点按提供商配色，点任意点显示模型名";
+  var body=$("scatterBody");
+  var cs=window.getComputedStyle(body);
+  var W=Math.max(280, body.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight));
+  var H=Math.round(Math.min(560,Math.max(340,W*0.56)));
+  var mL=56,mR=18,mT=16,mB=54, pW=W-mL-mR, pH=H-mT-mB;
+  var prices=pts.map(function(p){return p.price;}), scores=pts.map(function(p){return p.sc;});
+  var xLo=Math.min.apply(null,prices)/1.7, xHi=Math.max.apply(null,prices)*1.7;
+  var sMin=Math.min.apply(null,scores), sMax=Math.max.apply(null,scores);
+  var pad=(sMax-sMin)*0.09+1, yLo=sMin-pad, yHi=sMax+pad;
+  function X(v){ return mL+(Math.log10(v)-Math.log10(xLo))/(Math.log10(xHi)-Math.log10(xLo))*pW; }
+  function Y(v){ return mT+(yHi-v)/(yHi-yLo)*pH; }
+  /* 常显标签：分数前 5、最低价、性价比最高 */
+  var always={};
+  pts.slice().sort(function(a,c){return c.sc-a.sc;}).slice(0,5).forEach(function(p){always[p.r.n]=1;});
+  always[pts.slice().sort(function(a,c){return a.price-c.price;})[0].r.n]=1;
+  always[pts.slice().sort(function(a,c){return c.value-a.value;})[0].r.n]=1;
+  var svg='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="分数与代表价散点图">';
+  /* x 轴刻度（1/2/5 × 10^k） */
+  var k0=Math.floor(Math.log10(xLo))-1, k1=Math.ceil(Math.log10(xHi))+1, xticks=[];
+  for(var k=k0;k<=k1;k++) [1,2,5].forEach(function(mm){ var v=mm*Math.pow(10,k); if(v>=xLo&&v<=xHi) xticks.push(v); });
+  xticks.forEach(function(v){
+    var x=X(v).toFixed(1);
+    svg+='<line x1="'+x+'" y1="'+mT+'" x2="'+x+'" y2="'+(mT+pH)+'" stroke="var(--border)"/>';
+    svg+='<text x="'+x+'" y="'+(mT+pH+18)+'" text-anchor="middle" font-size="11.5" fill="var(--faint)">'+sym+fmtTick(v)+"</text>";
+  });
+  /* y 轴刻度 */
+  var rawStep=(yHi-yLo)/5, mag=Math.pow(10,Math.floor(Math.log10(rawStep))), step=mag;
+  [1,2,2.5,5,10].forEach(function(mm){ if(rawStep>mm*mag) step=mm*mag; });
+  for(var yv=Math.ceil(yLo/step)*step; yv<=yHi; yv+=step){
+    var y=Y(yv).toFixed(1);
+    svg+='<line x1="'+mL+'" y1="'+y+'" x2="'+(mL+pW)+'" y2="'+y+'" stroke="var(--border)"/>';
+    svg+='<text x="'+(mL-8)+'" y="'+(Y(yv)+4).toFixed(1)+'" text-anchor="end" font-size="11.5" fill="var(--faint)">'+fmtTick(yv)+"</text>";
+  }
+  svg+='<line x1="'+mL+'" y1="'+mT+'" x2="'+mL+'" y2="'+(mT+pH)+'" stroke="var(--border-strong)"/>';
+  svg+='<line x1="'+mL+'" y1="'+(mT+pH)+'" x2="'+(mL+pW)+'" y2="'+(mT+pH)+'" stroke="var(--border-strong)"/>';
+  svg+='<text x="'+(mL+pW/2)+'" y="'+(H-8)+'" text-anchor="middle" font-size="12.5" fill="var(--muted)">'+
+    esc(b.priceLabel+"（"+sym+curPriceUnit().replace("/ ","/")+"，对数轴）")+"</text>";
+  svg+='<text x="19" y="'+(mT+pH/2)+'" text-anchor="middle" font-size="12.5" fill="var(--muted)" transform="rotate(-90 19 '+(mT+pH/2)+')">'+
+    esc(u?u.unit:"综合指数")+"</text>";
+  /* 常显标签纵向防重叠 */
+  var labeled=pts.filter(function(p){return always[p.r.n];})
+    .map(function(p){return {p:p,x:X(p.price),y:Y(p.sc)};})
+    .sort(function(a,c){return a.y-c.y;});
+  for(var i=1;i<labeled.length;i++){
+    if(labeled[i].y-labeled[i-1].y<16) labeled[i].y=labeled[i-1].y+16;
+  }
+  var labelY={};
+  labeled.forEach(function(o){ labelY[o.p.r.n]=Math.min(o.y,mT+pH-2); });
+  pts.forEach(function(p){
+    var x=X(p.price), y=Y(p.sc), isAlways=!!always[p.r.n];
+    var anchor=x>W-170?"end":"start", dx=anchor==="end"?-10:10;
+    var ly=isAlways?labelY[p.r.n]+4:y+4;
+    var scoreTxt=b.scoreInt?String(p.sc):p.sc.toFixed(1);
+    svg+='<g class="pt'+(isAlways?" always":"")+'"><title>'+esc(p.r.n+" · "+(u?u.unit:"综合指数")+" "+scoreTxt+" · "+moneyText(curPrice(p.r))+" "+curPriceUnit())+"</title>"+
+      '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="6" fill="'+pcolor(p.r.p)+'" stroke="var(--panel-solid)" stroke-width="1.2"/>'+
+      '<text class="pt-label" x="'+(x+dx).toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="'+anchor+'">'+esc(p.r.n)+"</text></g>";
+  });
+  svg+="</svg>";
+  var provCount={}, provOrder=[];
+  pts.forEach(function(p){ if(!provCount[p.r.p]){provCount[p.r.p]=0;provOrder.push(p.r.p);} provCount[p.r.p]++; });
+  provOrder.sort(function(a,c){return provCount[c]-provCount[a];});
+  var legend='<div class="scatter-legend">'+provOrder.map(function(p){
+    return '<span class="lg"><span class="pdot" style="background:'+pcolor(p)+'"></span>'+esc(p)+"</span>";
+  }).join("")+"</div>";
+  var note='<p class="scatter-note">横轴为代表价（对数轴，越靠左越便宜），纵轴为'+(u?u.name+"分数":"综合指数")+
+    "（越靠上越高）；左上为又好又便宜。分数前 5、最低价与性价比最高者常显名称，其余点悬停或点按显示。"+
+    (excluded.length?"未入图 "+excluded.length+" 个（无价或无"+(u?u.noScore.replace(/^无/,""):"评分")+"）："+esc(excluded.join("、"))+"。":"全榜模型均已入图。")+"</p>";
+  body.innerHTML=svg+legend+note;
+}
+function openScatter(){
+  $("scatterView").classList.add("show");
+  document.body.classList.add("cmp-open");
+  $("scatterPanel").scrollTop=0;
+  renderScatter();
+  $("closeScatter").focus();
+}
+function closeScatter(){
+  if(!scatterOpen()) return;
+  $("scatterView").classList.remove("show");
+  document.body.classList.remove("cmp-open");
+  $("scatterBtn").focus();
+}
+
+/* ============ 主题 / URL 状态 ============ */
+function applyTheme(){
+  document.documentElement.setAttribute("data-theme",state.theme);
+  var btn=$("themeBtn");
+  if(btn){
+    btn.textContent=state.theme==="dark"?"☀ 浅色":"☾ 深色";
+    btn.setAttribute("aria-pressed",state.theme==="light"?"true":"false");
+    btn.setAttribute("aria-label",state.theme==="dark"?"切换到浅色主题":"切换到深色主题");
+  }
+}
+function syncUrl(){
+  try{
+    var p=new URLSearchParams();
+    if(state.theme!=="dark") p.set("theme",state.theme);
+    if(state.board!=="lang") p.set("b",state.board);
+    var defSub={lang:"overall",video:"t2v",image:"t2i",audio:"blind"}[state.board];
+    if(state.sub[state.board]!==defSub) p.set("a",state.sub[state.board]);
+    var provs=Object.keys(state.filters.providers);
+    if(provs.length) p.set("p",provs.join(","));
+    if(state.filters.priceCap!=null) p.set("cap",String(state.filters.priceCap));
+    if(state.filters.open!=="all") p.set("open",state.filters.open);
+    if(state.filters.favOnly) p.set("fav","1");
+    if(state.filters.q) p.set("q",state.filters.q);
+    if(!(state.sort.key==="score"&&state.sort.dir===-1)){ p.set("sort",state.sort.key); p.set("dir",String(state.sort.dir)); }
+    if(state.currency!=="USD") p.set("cur",state.currency);
+    if(state.rate!==6.7060) p.set("rate",String(state.rate));
+    var favs=Object.keys(state.favorites);
+    if(favs.length) p.set("favs",favs.join(";"));
+    if(state.cost.open){ p.set("calc","1"); p.set("usage",String(state.cost.usage[state.board])); }
+    var hash=p.toString();
+    history.replaceState(null,"",hash?"#"+hash:location.pathname+location.search);
+  }catch(e){}
+}
+function parseUrlState(){
+  try{
+    var raw=location.hash.replace(/^#/,"");
+    if(!raw) return;
+    var p=new URLSearchParams(raw);
+    if(p.get("theme")==="light"||p.get("theme")==="dark") state.theme=p.get("theme");
+    var b=p.get("b");
+    if(b&&BOARDS[b]) state.board=b;
+    var a=p.get("a");
+    if(a&&(BOARDS[state.board].subs||[]).some(function(u){return u.id===a;})) state.sub[state.board]=a;
+    var provs=(p.get("p")||"").split(",").filter(Boolean);
+    provs.forEach(function(name){
+      if(BOARDS[state.board].rows.some(function(r){return r.p===name;})) state.filters.providers[name]=1;
+    });
+    var cap=parseFloat(p.get("cap"));
+    if(!isNaN(cap)&&cap>=0) state.filters.priceCap=cap;
+    if(["open","closed"].indexOf(p.get("open"))>=0) state.filters.open=p.get("open");
+    state.filters.favOnly=p.get("fav")==="1";
+    state.filters.q=p.get("q")||"";
+    var sort=p.get("sort");
+    if(["score","value","price","tiers","rel","len","split","cost"].indexOf(sort)>=0){
+      state.sort={key:sort,dir:p.get("dir")==="1"?1:-1};
+      if(state.sort.key==="cost") state.sort={key:"price",dir:1};
+    }
+    if(p.get("cur")==="CNY"||p.get("cur")==="USD") state.currency=p.get("cur");
+    var rate=parseFloat(p.get("rate"));
+    if(!isNaN(rate)&&rate>0) state.rate=rate;
+    (p.get("favs")||"").split(";").filter(Boolean).forEach(function(k){ state.favorites[k]=1; });
+    if(p.get("calc")==="1") state.cost.open=true;
+    var usage=parseFloat(p.get("usage"));
+    if(!isNaN(usage)&&usage>0) state.cost.usage[state.board]=usage;
+  }catch(e){}
+}
+$("themeBtn").addEventListener("click",function(){
+  state.theme=state.theme==="dark"?"light":"dark";
+  applyTheme(); syncUrl();
+  if(scatterOpen()) renderScatter();
+});
+
+/* ============ 成本计算器 ============ */
+var COST_UNITS={
+  lang:{unit:"token",base:1000000,quick:[[1000000,"100 万"],[10000000,"1000 万"],[100000000,"1 亿"]],
+    note:"按混合价估算（3 个输入 token 配 1 个输出 token）；实际账单取决于输入/输出/缓存占比。"},
+  video:{unit:"秒",base:1,quick:[[60,"1 分钟"],[600,"10 分钟"],[3600,"1 小时"]],
+    note:"按代表价估算；480p / 720p / 1080p 分档价见表中「三档价」，编辑或带视频输入可能另行计费。"},
+  image:{unit:"张",base:1,quick:[[100,"100 张"],[1000,"1000 张"],[10000,"1 万张"]],
+    note:"按每张价格估算；不同尺寸、质量档与编辑模式的实际价格以官方标价为准。"},
+  audio:{unit:"字符",base:1000000,quick:[[100000,"10 万"],[1000000,"100 万"],[10000000,"1000 万"]],
+    note:"按每百万字符价格估算；克隆、实时与不同音色档位可能另行计费。"}
+};
+function costCfg(){
+  var u=curSub();
+  if(state.board==="audio"&&u&&u.id==="create")
+    return {unit:"首",base:1,quick:[[10,"10 首"],[100,"100 首"],[1000,"1000 首"]],
+      note:"按代表价（$/首）估算；按分钟计费的模型已按 3 分钟一首折算，订阅制未公布价不参与估算。"};
+  return COST_UNITS[state.board];
+}
+function monthlyCost(r){
+  var pr=curPrice(r);
+  if(pr==null) return null;
+  var cfg=costCfg();
+  return pr*state.cost.usage[state.board]/cfg.base;
+}
+function costText(v){
+  if(v==null) return "—";
+  var cur=state.currency==="USD"?v:v*state.rate;
+  var sym=state.currency==="USD"?"$":"¥";
+  var digits=cur>=100?0:(cur>=1?2:4);
+  return sym+cur.toLocaleString("en-US",{minimumFractionDigits:digits,maximumFractionDigits:digits});
+}
+function formatUsage(v){
+  if(v>=100000000) return trimNum(v/100000000)+" 亿";
+  if(v>=10000) return trimNum(v/10000)+" 万";
+  return v.toLocaleString("en-US");
+}
+function renderCalc(){
+  var panel=$("calcPanel"), btn=$("calcBtn");
+  btn.setAttribute("aria-expanded",state.cost.open?"true":"false");
+  btn.textContent=state.cost.open?"关闭计算器":"成本计算器";
+  panel.hidden=!state.cost.open;
+  if(!state.cost.open){ panel.innerHTML=""; return; }
+  var cfg=costCfg(), usage=state.cost.usage[state.board];
+  var priced=boardRows().filter(function(r){return monthlyCost(r)!=null;})
+    .sort(function(a,c){return monthlyCost(a)-monthlyCost(c);});
+  var unpriced=boardRows().length-priced.length;
+  var ranks=rankMap(), leader=null;
+  boardRows().forEach(function(r){ if(ranks[r.n]===1) leader=r; });
+  var summary=priced.length
+    ? "当前用量下最便宜的是 <b>"+esc(priced[0].n)+"</b>，约 <b>"+costText(monthlyCost(priced[0]))+" /月</b>"+
+      (leader&&monthlyCost(leader)!=null?"；"+esc(subName())+"榜首 <b>"+esc(leader.n)+"</b> 约 <b>"+costText(monthlyCost(leader))+" /月</b>":"")+
+      (unpriced?"；"+unpriced+" 个模型未公布价，不参与成本估算":"")+"。"
+    : "本榜暂无可估算价格。";
+  panel.innerHTML=
+    '<div class="calc-head"><h2>成本计算器</h2>'+
+    '<label class="calc-input">每月用量 <input id="calcUsage" type="number" min="0" step="any" inputmode="decimal" value="'+usage+'" aria-label="每月用量" /> '+cfg.unit+"</label>"+
+    '<span class="dim">= '+formatUsage(usage)+" "+cfg.unit+" /月</span><span class=\"sp\"></span>"+
+    '<button type="button" class="btn btn-ghost" id="calcCloseBtn">关闭</button></div>'+
+    '<div class="calc-quick">'+cfg.quick.map(function(q){
+      return '<button type="button" data-usage="'+q[0]+'" class="'+(usage===q[0]?"on":"")+'">'+q[1]+"</button>";
+    }).join("")+"</div>"+
+    '<p class="calc-note">'+summary+" "+esc(cfg.note)+" 表中已新增「月成本」列，未公布价标明；月成本与代表价同序，按便宜排序用上方「价格低→高」即可。</p>";
+  $("calcUsage").addEventListener("change",function(){
+    var v=parseFloat(this.value);
+    if(!isNaN(v)&&v>0) state.cost.usage[state.board]=v;
+    renderCalc(); renderTable(); renderChips();
+  });
+  Array.prototype.forEach.call(panel.querySelectorAll("[data-usage]"),function(b2){
+    b2.addEventListener("click",function(){
+      state.cost.usage[state.board]=Number(b2.getAttribute("data-usage"));
+      renderCalc(); renderTable(); renderChips();
+    });
+  });
+  $("calcCloseBtn").addEventListener("click",function(){
+    state.cost.open=false;
+    if(state.sort.key==="cost") state.sort={key:"score",dir:-1};
+    renderCalc(); renderToolbar(); renderTable(); renderChips();
+  });
+}
+$("calcBtn").addEventListener("click",function(){
+  state.cost.open=!state.cost.open;
+  renderCalc(); renderTable(); renderChips();
+  if(state.cost.open) $("calcPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+
+/* ============ 本期变动摘要 ============ */
+var lastChangeItems=[];
+function locateModel(boardId,subId,key,action){
+  if(boardId&&boardId!==state.board){ state.board=boardId; state.compare=[]; }
+  if(subId) state.sub[state.board]=subId;
+  state.filters=emptyFilters();
+  state.sort={key:"score",dir:-1};
+  state.expanded=key||null;
+  renderAll();
+  if(action==="newzone"){
+    var zone=$("newZone");
+    if(zone&&!zone.hidden){
+      zone.scrollIntoView({behavior:"smooth",block:"center"});
+      zone.classList.add("flash");
+      setTimeout(function(){zone.classList.remove("flash");},1600);
+    }
+    return;
+  }
+  if(key){
+    var tr=null;
+    Array.prototype.forEach.call($("tbody").querySelectorAll("tr.mrow"),function(x){
+      if(x.getAttribute("data-key")===key) tr=x;
+    });
+    if(tr){
+      tr.scrollIntoView({behavior:"smooth",block:"center"});
+      tr.classList.add("flash");
+      setTimeout(function(){tr.classList.remove("flash");},1600);
+    }
+  }
+}
+function renderChanges(){
+  var b=board(), u=curSub(), ranks=rankMap();
+  var prevMap=u?u.prev:b.prev;
+  var newRows=boardRows().filter(function(r){
+    return r.isNew || (prevMap && prevMap[r.n]==null && curScore(r)!=null);
+  });
+  var rise=null;
+  if(prevMap){
+    boardRows().forEach(function(r){
+      if(prevMap[r.n]!=null && ranks[r.n]!=null){
+        var d=prevMap[r.n]-ranks[r.n];
+        if(d>0&&(!rise||d>rise.d)) rise={r:r,d:d,from:prevMap[r.n],to:ranks[r.n]};
+      }
+    });
+  }
+  var priceMap={
+    lang:{t:"本期价格不变",d:"已核 19 个模型价格无变动；Gemini Helium 由 81.5 跌至 76.2、退出前五",key:"Gemini Helium|xhigh"},
+    video:{t:"本期价格不变",d:"AA 列示价逐行与上期一致；文生/图生/编辑三榜分数名次亦未变",key:"Muse Video 2 (720p)|"},
+    image:{t:"本期价格不变",d:"文生/编辑两榜分数、名次、价格与上期完全一致",key:"GPT Image 2.6 Sunburst|"},
+    audio:{t:"本期价格不变",d:"盲听/克隆两榜分数、名次、AA 列示价与上期完全一致",key:"Qwen-Audio-3.1-TTS-Plus|"}
+  };
+  var items=[];
+  items.push({
+    k:"新进榜",
+    t:newRows.length?newRows.slice(0,2).map(function(r){return r.n;}).join("、")+(newRows.length>2?" 等 "+newRows.length+" 个":""):"本期无新进收录",
+    d:state.board==="video"?"另有 Kling 4.5 Preview、Dreamina Seedance 2.6 已发布但暂无 AA 评分，见新上线区。":
+      state.board==="audio"?(u&&u.id==="create"?"Seed Audio 1.5 无 AA 音乐榜评分排末尾，规格见新上线区。点击定位到榜单行并展开详情。":"另有字节 Seed Audio 1.5（音频创作模型、无 TTS 评分）见音频创作榜末尾与新上线区。点击定位到榜单行并展开详情。"):
+      (newRows.length?"点击定位到榜单行并展开详情。":"点击查看当前榜首。"),
+    key:newRows.length?rowKey(newRows[0]):(boardRows()[0]?rowKey(boardRows()[0]):null),
+    action:state.board==="video"?"newzone":null
+  });
+  items.push(rise?{
+    k:"涨幅最大",t:rise.r.n+" ↑"+rise.d,d:"由第 "+rise.from+" 名升至第 "+rise.to+" 名（"+subName()+"榜）。",key:rowKey(rise.r)
+  }:{
+    k:"名次变动",t:"头部名次基本稳定",d:prevMap?"本期没有模型名次上升，点击查看榜首。":"该能力榜为本期新设，暂无上期名次可比。",key:boardRows()[0]?rowKey(boardRows()[0]):null
+  });
+  var pm=priceMap[state.board];
+  if(state.board==="audio"&&u&&u.id==="create")
+    pm={t:"Mureka V9.6 官方价公布",d:"自备歌词 $0.15/首、提示词生成 $0.50/首（官方 API 价目）；人声榜仍居第一",key:"Mureka V9.6|"};
+  items.push({k:state.board==="lang"?"降价":"价格变动",t:pm.t,d:pm.d+"。点击查看详情。",key:pm.key});
+  lastChangeItems=items;
+  $("changeStrip").innerHTML=items.map(function(it,i){
+    return '<button type="button" class="change-card" data-change="'+i+'"><span class="ck">'+esc(it.k)+'</span>'+
+      '<span class="ct">'+esc(it.t)+'</span><span class="cd">'+esc(it.d)+"</span></button>";
+  }).join("");
+  Array.prototype.forEach.call($("changeStrip").querySelectorAll("[data-change]"),function(btn){
+    btn.addEventListener("click",function(){
+      var it=lastChangeItems[Number(btn.getAttribute("data-change"))];
+      if(it) locateModel(state.board,state.sub[state.board],it.key,it.action);
+    });
+  });
+}
+
+/* ============ 分享图 ============ */
+function roundRectPath(ctx,x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function fitText(ctx,text,maxW){
+  if(ctx.measureText(text).width<=maxW) return text;
+  var t=text;
+  while(t.length>1&&ctx.measureText(t+"…").width>maxW) t=t.slice(0,-1);
+  return t+"…";
+}
+function generateShareImage(){
+  var b=board(), u=curSub();
+  var rows=visibleRows().filter(function(r){return curScore(r)!=null;})
+    .sort(function(a,c){
+      var d=curScore(c)-curScore(a);
+      return d!==0?d:(c.s||0)-(a.s||0);
+    }).slice(0,10);
+  var W=1080,H=1350;
+  var canvas=document.createElement("canvas");
+  canvas.width=W; canvas.height=H;
+  var ctx=canvas.getContext("2d");
+  var bg=ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,"#171436"); bg.addColorStop(.55,"#141228"); bg.addColorStop(1,"#0c1a24");
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  function glow(x,y,r,color){
+    var g=ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,color); g.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle=g; ctx.fillRect(x-r,y-r,r*2,r*2);
+  }
+  glow(140,-40,520,"rgba(99,102,241,.55)");
+  glow(1020,60,460,"rgba(168,85,247,.42)");
+  glow(900,1320,480,"rgba(45,212,191,.28)");
+  ctx.fillStyle="rgba(255,255,255,.07)";
+  ctx.strokeStyle="rgba(255,255,255,.16)";
+  ctx.lineWidth=1.5;
+  roundRectPath(ctx,48,48,W-96,H-96,36); ctx.fill(); ctx.stroke();
+  ctx.fillStyle="#f4f5fb";
+  ctx.font="800 58px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+  ctx.fillText("模型排行",88,138);
+  ctx.font="700 25px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+  ctx.fillStyle="#c4b5fd";
+  ctx.fillText(b.label+" · "+(u?u.name+"能力榜":"")+" · 分数前十",88,184);
+  ctx.font="500 23px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+  ctx.fillStyle="rgba(244,245,251,.68)";
+  var filterNote=activeFilterCount()?" · 已应用 "+activeFilterCount()+" 项筛选":"";
+  ctx.fillText("2026.12.20 期 · 数据截至 2026-12-20"+filterNote,88,224);
+  var y=272;
+  rows.forEach(function(r,i){
+    var rowH=82;
+    ctx.fillStyle=i===0?"rgba(245,158,11,.14)":"rgba(255,255,255,.055)";
+    ctx.strokeStyle=i===0?"rgba(245,158,11,.45)":"rgba(255,255,255,.11)";
+    roundRectPath(ctx,80,y,W-160,rowH,22); ctx.fill(); ctx.stroke();
+    var cx=132,cy=y+rowH/2;
+    if(i===0){
+      var gold=ctx.createLinearGradient(cx-27,cy-27,cx+27,cy+27);
+      gold.addColorStop(0,"#fde68a"); gold.addColorStop(1,"#f59e0b");
+      ctx.fillStyle=gold;
+    } else ctx.fillStyle="rgba(255,255,255,.13)";
+    ctx.beginPath(); ctx.arc(cx,cy,27,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=i===0?"#3a2403":"#f4f5fb";
+    ctx.font="800 27px -apple-system, sans-serif";
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText(String(i+1),cx,cy+1);
+    ctx.textAlign="left"; ctx.textBaseline="alphabetic";
+    ctx.fillStyle="#f4f5fb";
+    ctx.font="750 31px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+    ctx.fillText(fitText(ctx,r.n,470),184,y+37);
+    ctx.font="500 22px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+    ctx.fillStyle="rgba(244,245,251,.66)";
+    ctx.fillText(fitText(ctx,r.p+(r.cfg?" · "+r.cfg:"")+(r.open?" · 开放权重":""),470),184,y+65);
+    ctx.textAlign="right";
+    ctx.fillStyle=i===0?"#fcd34d":"#f4f5fb";
+    ctx.font="800 38px -apple-system, sans-serif";
+    ctx.fillText(formatScore(curScore(r)),W-112,y+39);
+    ctx.font="550 21px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+    ctx.fillStyle="rgba(244,245,251,.66)";
+    ctx.fillText((u?u.unit:"分数")+" · "+(curPrice(r)==null?"未公布":moneyText(curPrice(r))+" "+curPriceUnit()),W-112,y+67);
+    ctx.textAlign="left";
+    y+=rowH+10;
+  });
+  if(!rows.length){
+    ctx.fillStyle="rgba(244,245,251,.75)";
+    ctx.font="600 28px -apple-system, 'PingFang SC', sans-serif";
+    ctx.fillText("当前筛选下没有带评分的模型",88,330);
+  }
+  ctx.font="500 21px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+  ctx.fillStyle="rgba(244,245,251,.58)";
+  var src=state.board==="lang"?"来源：BenchLeader Index 与分类分 · 50 分为平均水平":
+    "来源：Artificial Analysis 竞技场 Elo · 价格口径见原榜详情";
+  ctx.fillText(src,88,H-92);
+  ctx.fillText("汇率 1 USD = "+state.rate.toFixed(4)+" CNY · 快照数据，价格以官方标价为准",88,H-58);
+  var url=canvas.toDataURL("image/png");
+  $("shareImg").src=url;
+  var dl=$("shareDownload");
+  dl.href=url;
+  dl.setAttribute("download","模型排行-"+b.label+"-"+(u?u.name:"")+"-2026.12.20.png");
+  $("shareSub").textContent=b.label+" · "+(u?u.name+"能力榜":"")+" · 分数前 "+rows.length;
+  return url;
+}
+function openShare(){
+  generateShareImage();
+  $("shareView").classList.add("show");
+  document.body.classList.add("cmp-open");
+  $("sharePanel").scrollTop=0;
+  $("closeShare").focus();
+}
+function closeShare(){
+  if(!$("shareView").classList.contains("show")) return;
+  $("shareView").classList.remove("show");
+  document.body.classList.remove("cmp-open");
+  $("shareBtn").focus();
+}
+$("shareBtn").addEventListener("click",openShare);
+$("closeShare").addEventListener("click",closeShare);
+$("shareRegen").addEventListener("click",generateShareImage);
+$("shareView").addEventListener("click",function(ev){ if(ev.target===this) closeShare(); });
+
+
+/* ============ 全局事件与初始化 ============ */
+function renderSource(){
+  var b=board(), u=curSub();
+  var modeNote=u?u.sourceNote:"";
+  $("sourceLine").innerHTML='<span class="src-ic">◆</span><span>'+b.source+modeNote+
+    " · 价格来源："+esc(u&&u.priceSourceLabel?u.priceSourceLabel:b.priceSourceLabel)+"，核对日期 2026-12-20"+
+    " · 汇率 1 USD = "+state.rate.toFixed(4)+" CNY（中间价 2026-12-18 为 6.7060，可在上方修改）"+
+    " · 性价比为 0–100 指数（能力分四成 + 价格六成，价格按对数归一，越高越划算）"+
+    " · 榜单为快照数据，价格以各家官方标价为准</span>";
+}
+function renderSubtabs(){
+var box=$("subtabs"), b=board();
+box.setAttribute("aria-label",b.label+"能力榜切换");
+box.innerHTML=(b.subs||[]).map(function(u){
+var on=state.sub[state.board]===u.id;
+var scoped=rowsForSub(u);
+var have=scoped.filter(function(r){return r[u.field]!=null;}).length;
+return '<button type="button" data-sub="'+u.id+'"'+(on?' class="on"':"")+' aria-pressed="'+(on?"true":"false")+'">'+
+esc(u.name)+'<span class="cov">'+have+"/"+scoped.length+"</span></button>";
+}).join("");
+var cov=abilityCoverage();
+$("abilityNote").textContent=(state.board==="lang"&&state.sub.lang==="write"
+    ? "写作代理分 = BenchLeader Human preference 分类分 · 覆盖 "+cov.have+"/"+cov.total+"，未公布排末尾"
+    : subName()+"榜覆盖 "+cov.have+"/"+cov.total+(cov.have<cov.total?"，未公布排末尾":""));
+}
+function renderAll(){
+renderTabs(); renderSubtabs(); renderChanges(); renderSource(); renderNewZone();
+renderFilters(); renderToolbar(); renderChips(); renderCalc();
+renderChamp(); renderTable(); renderTray(); measureTabs();
+}
+$("subtabs").addEventListener("click",function(ev){
+  var btn=ev.target.closest?ev.target.closest("[data-sub]"):null;
+  if(!btn) return;
+  var m=btn.getAttribute("data-sub");
+  if(state.sub[state.board]===m) return;
+  state.sub[state.board]=m;
+state.sort={key:"score",dir:-1};
+renderSubtabs(); renderChanges(); renderSource(); renderFilters(); renderToolbar(); renderChips(); renderChamp(); renderTable();
+  if($("compareView").classList.contains("show")) showCompare();
+});
+$("curUsd").addEventListener("click",function(){ if(state.currency!=="USD"){ state.currency="USD"; syncCur(); } });
+$("curCny").addEventListener("click",function(){ if(state.currency!=="CNY"){ state.currency="CNY"; syncCur(); } });
+function syncCur(){
+$("curUsd").classList.toggle("on",state.currency==="USD");
+$("curCny").classList.toggle("on",state.currency==="CNY");
+renderSource(); renderNewZone(); renderFilters(); renderChips(); renderCalc(); renderChamp(); renderTable();
+  if($("compareView").classList.contains("show")) showCompare();
+  if(scatterOpen()) renderScatter();
+}
+$("rateInput").addEventListener("change",function(){
+  var v=parseFloat(this.value);
+  if(isNaN(v)||v<=0){ this.value=state.rate.toFixed(4); return; }
+  state.rate=v; renderSource(); renderNewZone(); renderFilters(); renderChips(); renderCalc(); renderChamp(); renderTable();
+  if($("compareView").classList.contains("show")) showCompare();
+  if(scatterOpen()) renderScatter();
+});
+$("trayClear").addEventListener("click",function(){ state.compare=[]; renderTray(); renderTable(); });
+$("trayGo").addEventListener("click",showCompare);
+$("closeCmp").addEventListener("click",hideCompare);
+$("copyCmp").addEventListener("click",copyCompare);
+$("compareView").addEventListener("click",function(ev){ if(ev.target===this) hideCompare(); });
+
+/* 工具条：搜索 / 排序胶囊 */
+$("fSearch").addEventListener("input",function(){
+  state.filters.q=this.value;
+  var picker=$("providerPicker"), wasOpen=picker&&picker.open;
+  renderFilters(); renderTable(); renderChips();
+  var picker2=$("providerPicker"); if(picker2&&wasOpen) picker2.open=true;
+});
+Array.prototype.forEach.call(document.querySelectorAll("[data-sort-opt]"),function(btn){
+  btn.addEventListener("click",function(){
+    state.sort=sortOption(btn.getAttribute("data-sort-opt"));
+    renderToolbar(); renderTable(); renderChips();
+  });
+});
+$("scatterBtn").addEventListener("click",openScatter);
+$("closeScatter").addEventListener("click",closeScatter);
+$("scatterView").addEventListener("click",function(ev){ if(ev.target===this) closeScatter(); });
+$("scatterBody").addEventListener("click",function(ev){
+  var g=ev.target.closest?ev.target.closest(".pt"):null;
+  if(g&&!g.classList.contains("always")) g.classList.toggle("show");
+});
+$("scatterUsd").addEventListener("click",function(){ if(state.currency!=="USD"){ state.currency="USD"; syncCur(); } });
+$("scatterCny").addEventListener("click",function(){ if(state.currency!=="CNY"){ state.currency="CNY"; syncCur(); } });
+document.addEventListener("keydown",function(ev){
+if(ev.key!=="Escape") return;
+if(scatterOpen()) closeScatter();
+else if($("shareView").classList.contains("show")) closeShare();
+else hideCompare();
+});
+document.addEventListener("click",function(ev){
+var picker=$("providerPicker");
+if(picker&&picker.open&&!picker.contains(ev.target)) picker.open=false;
+});
+$("tableWrap").addEventListener("scroll",function(){ updateTableEdges(false); });
+window.addEventListener("resize",function(){ measureTabs(); updateTableEdges(true); if(scatterOpen()) renderScatter(); });
+parseUrlState();
+applyTheme();
+$("curUsd").classList.toggle("on",state.currency==="USD");
+$("curCny").classList.toggle("on",state.currency==="CNY");
+$("rateInput").value=state.rate.toFixed(4);
+renderAll();
+</script>
+</body>
+</html>
