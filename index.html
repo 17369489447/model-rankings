@@ -670,6 +670,104 @@
         .mast-main h1{font-size:28px}
       }
     </style>
+
+    <style>
+      /* ===== unslop typography pass 2026-12-23: richer type, quiet frame =====
+         Richness concentrated in two moments: leader readouts + scatter.
+         Hierarchy from size/weight/spacing/hairlines, not colour. */
+      :root{--serif:"Songti SC","STSong","Noto Serif CJK SC","Noto Serif SC","Source Han Serif SC",serif}
+      body{line-height:1.6}
+      main{padding-top:20px}
+      .dash,.ability-row,.change-strip,.source-line,.champ,.filter-bar,.new-zone,.calc-panel{margin-bottom:16px}
+
+      /* masthead: editorial title block */
+      .masthead{padding-top:36px}
+      .mast-in{padding:28px 32px;align-items:flex-end}
+      .mast-main h1{font-family:var(--serif);font-size:46px;font-weight:600;line-height:1.12;letter-spacing:.04em}
+      .mast-en{font-family:var(--mono);font-size:11px;letter-spacing:.3em;margin-top:10px}
+      .mast-issue{font-family:var(--mono);font-size:22px;font-variant-numeric:tabular-nums}
+      .mast-date{font-size:13px}
+      .mast-sub{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em}
+
+      /* conclusion line: the editorial sentence */
+      .dash-line{font-family:var(--serif);font-size:23px;font-weight:600;line-height:1.55;padding:24px 32px}
+      .dash-line .dl-sub{font-family:var(--sans);font-size:13.5px;font-weight:400;margin-top:8px;line-height:1.65}
+
+      /* leader cards: instrument readout panels (moment 1) */
+      .bento{gap:16px}
+      .bento-card{padding:20px 22px 18px;position:relative}
+      .bento-card::before{content:"";position:absolute;left:22px;top:0;width:28px;height:2px;background:var(--border-strong)}
+      .bento-card.on::before{background:var(--accent);width:44px}
+      .bento-card .bk{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em}
+      .bento-card .bn{font-size:19px;margin-top:12px;line-height:1.35}
+      .bento-card .bs{margin-top:6px;font-size:12.5px;color:var(--faint)}
+      .bento-card .bs b{display:block;font-family:var(--mono);font-size:42px;font-weight:600;line-height:1.1;
+        letter-spacing:-.02em;color:var(--accent);margin:2px 0 4px}
+      .bento-metrics{margin-top:16px;padding-top:14px;border-top:1px solid var(--border);gap:0;flex-wrap:nowrap}
+      .bento-metrics .metric{border:0;border-radius:0;padding:0 14px 0 0;margin-right:14px;
+        border-right:1px solid var(--border);min-width:0}
+      .bento-metrics .metric:last-child{border-right:0;margin-right:0;padding-right:0}
+      .metric .mk{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em}
+      .metric .mv{font-family:var(--mono);font-size:17px}
+
+      /* change cards + source line: grouped rhythm */
+      .change-strip{gap:16px}
+      .change-card{padding:18px 20px}
+      .change-card .ck{font-family:var(--mono);font-size:11px;letter-spacing:.12em;margin-bottom:8px}
+      .change-card .ct{font-size:16.5px;font-weight:600;line-height:1.45}
+      .change-card .cd{margin-top:6px;line-height:1.65}
+      .source-line{padding:16px 20px;line-height:1.75}
+      .ability-row,.filter-bar{padding:16px 20px}
+      .ability-label,.filter-label,.sort-label{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em}
+
+      /* champion strip: second readout moment */
+      .champ{padding:24px 32px;gap:12px 24px}
+      .champ .crown{font-family:var(--mono);font-size:11px;letter-spacing:.18em}
+      .champ h2{font-family:var(--serif);font-size:32px;font-weight:600;line-height:1.25}
+      .champ .c-stats{gap:32px}
+      .champ .cs{gap:4px}
+      .champ .cs .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em}
+      .champ .cs .v{font-family:var(--mono);font-size:21px}
+      .champ .cs .v.gold{font-size:50px;line-height:1;letter-spacing:-.02em}
+
+      /* table: type scale + readout band */
+      thead th{font-family:var(--mono);font-size:11.5px;padding:14px 12px;letter-spacing:.06em}
+      thead th .th-unit{font-family:var(--sans);font-size:11px;margin-top:3px}
+      tbody td{padding:16px 12px}
+      .m-name{font-size:17px;line-height:1.35}
+      .m-meta{margin-top:7px}
+      .score-v{font-family:var(--mono);font-size:32px;letter-spacing:-.02em}
+      .score-v .err{font-size:12px}
+      .score-sub{margin-top:5px;font-family:var(--mono);font-size:12px}
+      .scorebar{margin-top:10px}
+      .sub-cell{font-family:var(--mono);font-size:13px;line-height:1.7}
+      .sub-cell .price-v{font-size:15px}
+      .cell-main{font-family:var(--mono)}
+      .detail-grid .k,.nz-specs .k,.cmp-cellbox .k{font-family:var(--mono);font-size:11px;letter-spacing:.06em}
+      .detail-grid{gap:18px 32px}
+      .count-line{margin-top:16px;font-family:var(--mono);font-size:12px}
+      .filter-hit{font-family:var(--mono)}
+      .filter-hit b{font-size:18px}
+      footer h3{font-family:var(--serif);font-size:18px}
+      .footer-in{padding:24px 32px;line-height:1.85}
+
+      @media (max-width:820px){
+        .masthead{padding-top:16px}
+        .mast-in{padding:20px}
+        .mast-main h1{font-size:32px}
+        .dash-line{font-size:18px;padding:18px 20px}
+        .bento{gap:10px}
+        .bento-card{padding:16px}
+        .bento-card::before{left:16px}
+        .bento-card .bs b{font-size:32px}
+        .bento-metrics{flex-wrap:wrap;gap:10px 0}
+        .champ{padding:20px}
+        .champ h2{font-size:25px}
+        .champ .cs .v.gold{font-size:38px}
+        .score-v{font-size:27px}
+        .footer-in{padding:18px 20px}
+      }
+    </style>
   </head>
   <body>
     <header class="masthead">
