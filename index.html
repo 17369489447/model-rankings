@@ -11,68 +11,35 @@
       body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
     </style>
     <style>
-      /* 深色液态玻璃 · 靛紫极光 / 浅紫灰磨砂双主题 */
+      /* unslop 重设计 · 仪器面板：墨色中性阶 + 琥珀强调，深浅双主题 */
       :root{
         color-scheme:dark;
-        --bg:#0d0f1c;
-        --bg-grad:
-          radial-gradient(600px 300px at 15% -10%, rgba(99,102,241,.55), transparent 60%),
-          radial-gradient(500px 280px at 95% 0%, rgba(168,85,247,.40), transparent 60%),
-          radial-gradient(500px 320px at 80% 115%, rgba(45,212,191,.28), transparent 60%),
-          linear-gradient(160deg,#0d0f1c,#141228 55%,#0c1420);
-        --ink:#f4f5fb;
-        --muted:rgba(244,245,251,.78);
-        --faint:rgba(244,245,251,.62);
-        --glass:rgba(255,255,255,.07);
-        --glass-2:rgba(255,255,255,.11);
-        --glass-3:rgba(255,255,255,.16);
-        --border:rgba(255,255,255,.15);
-        --border-strong:rgba(255,255,255,.28);
-        --highlight:inset 0 1px 0 rgba(255,255,255,.18);
-        --shadow:0 18px 50px rgba(2,4,18,.38);
-        --sticky-bg:rgba(24,22,48,.97);
-        --panel-solid:#1b1936;
-        --overlay:rgba(5,6,18,.72);
-        --accent:#a5b4fc;
-        --accent-2:#c084fc;
-        --accent-grad:linear-gradient(135deg,#818cf8,#c084fc);
-        --gold-grad:linear-gradient(135deg,#fde68a,#f59e0b);
-        --gold-ink:#3a2403;
-        --green:#6ee7b7;
-        --red:#fda4af;
-        --amber:#fcd34d;
-        --tabs-h:64px;
-        --rank-w:74px;
-        --tray-clearance:0px;
-        --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+        --bg:#101216; --bg-grad:none;
+        --ink:#eceef2; --muted:#a7adb8; --faint:#848b97;
+        --glass:#16181e; --glass-2:#1c1f26; --glass-3:#262a33;
+        --border:rgba(236,238,242,.09); --border-strong:rgba(236,238,242,.20);
+        --highlight:inset 0 1px 0 rgba(255,255,255,.05);
+        --shadow:none;
+        --sticky-bg:#12141a; --panel-solid:#171a20; --overlay:rgba(6,7,10,.72);
+        --accent:#e0a458; --accent-2:#e0a458; --accent-grad:#e0a458;
+        --gold-grad:#e0a458; --gold-ink:#191104;
+        --green:#4cc38a; --red:#e5484d; --amber:#e0a458;
+        --tabs-h:64px; --rank-w:74px; --tray-clearance:0px;
+        --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
         --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+        --ease:cubic-bezier(0.22,1,0.36,1);
       }
       :root[data-theme="light"]{
         color-scheme:light;
-        --bg:#eef0fb;
-        --bg-grad:
-          radial-gradient(620px 320px at 12% -10%, rgba(129,140,248,.34), transparent 62%),
-          radial-gradient(520px 300px at 96% 0%, rgba(192,132,252,.28), transparent 62%),
-          radial-gradient(520px 340px at 82% 115%, rgba(45,212,191,.22), transparent 62%),
-          linear-gradient(160deg,#f4f5fd,#e9ebfa 55%,#e7f3f4);
-        --ink:#1c1e33;
-        --muted:rgba(28,30,51,.76);
-        --faint:rgba(28,30,51,.62);
-        --glass:rgba(255,255,255,.58);
-        --glass-2:rgba(255,255,255,.72);
-        --glass-3:rgba(255,255,255,.88);
-        --border:rgba(79,70,229,.16);
-        --border-strong:rgba(79,70,229,.32);
-        --highlight:inset 0 1px 0 rgba(255,255,255,.85);
-        --shadow:0 18px 46px rgba(76,70,160,.16);
-        --sticky-bg:rgba(248,248,255,.97);
-        --panel-solid:#f7f7ff;
-        --overlay:rgba(42,40,86,.42);
-        --accent:#4f46e5;
-        --accent-2:#9333ea;
-        --green:#047857;
-        --red:#be123c;
-        --amber:#b45309;
+        --bg:#f4f5f7; --bg-grad:none;
+        --ink:#171a20; --muted:#4d5461; --faint:#6b7280;
+        --glass:#ffffff; --glass-2:#eceef1; --glass-3:#dde0e6;
+        --border:rgba(23,26,32,.10); --border-strong:rgba(23,26,32,.24);
+        --highlight:none; --shadow:0 1px 2px rgba(16,18,22,.05);
+        --sticky-bg:#fbfbfc; --panel-solid:#ffffff; --overlay:rgba(23,26,32,.44);
+        --accent:#9a5b13; --accent-2:#9a5b13; --accent-grad:#9a5b13;
+        --gold-grad:#9a5b13; --gold-ink:#ffffff;
+        --green:#16a34a; --red:#dc2626; --amber:#9a5b13;
       }
       *{box-sizing:border-box}
       html{scrollbar-color:rgba(165,180,252,.55) transparent;background:var(--bg)}
@@ -579,6 +546,130 @@
         thead th,td.cell-rank,td.cell-model{position:static;background:#fff}
       }
     </style>
+
+    <style>
+      /* ===== unslop pass: quiet chrome, richness in the data ===== */
+      body{font-size:15px;line-height:1.6}
+      body::before{display:none}
+      .glass,.change-card,.bento-card,.new-zone,.tool-search,thead th,td.cell-rank,td.cell-model,
+      tbody tr.mrow,.compare-view{backdrop-filter:none;-webkit-backdrop-filter:none}
+      .glass{border-radius:14px;box-shadow:var(--shadow)}
+      ::selection{background:rgba(224,164,88,.35)}
+      html{scrollbar-color:var(--glass-3) transparent}
+      a{color:var(--ink);text-decoration-color:var(--border-strong)}
+      /* type: weights capped, no tracked uppercase labels */
+      .mast-main h1{font-size:34px;font-weight:600;letter-spacing:0}
+      .mast-en{letter-spacing:.18em;font-weight:500}
+      .mast-issue{font-weight:600;color:var(--ink)}
+      .mast-sub,.fx-label,.ability-label,.filter-label,.sort-label,.champ .crown,
+      .change-card .ck,.bento-card .bk,.metric .mk,.detail-extra .de-title{letter-spacing:.02em;font-weight:500}
+      .champ .crown{color:var(--faint)}
+      .change-card .ck{color:var(--faint)}
+      .bento-card .bk{color:var(--muted)}
+      .dash-line{font-weight:500}
+      .dash-line b{color:var(--ink);font-weight:600}
+      .champ h2,.cmp-head h2,.calc-head h2{font-weight:600}
+      .champ .cs .v{font-weight:600}
+      .champ .cs .v.gold{background:none;color:var(--accent);font-weight:600}
+      .bento-card .bn{font-weight:600}
+      .bento-card .bs b{font-weight:600}
+      .m-name{font-weight:600}
+      .score-v{font-weight:600}
+      tr.leader-row .score-v{color:var(--accent)}
+      .metric .mv{font-weight:600}
+      .price-v{font-weight:600}
+      .val-v{color:var(--ink);font-weight:600}
+      .filter-hit b{font-weight:600}
+      thead th{font-weight:500;letter-spacing:.02em}
+      footer h3{letter-spacing:.02em;font-weight:600}
+      /* controls: 8-10px radius, ink-fill selection, no glow */
+      .theme-btn,.tool-btn,.clear-btn,.cmp-btn,.btn,.calc-quick button,.empty .relax-row button{
+        border-radius:8px;font-weight:500;box-shadow:none;transition:background .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease)}
+      .cur-switch,.seg{border-radius:10px;box-shadow:none}
+      .cur-switch button,.seg button{border-radius:7px;font-weight:500}
+      .cur-switch button.on,.seg button.on{background:var(--ink);color:var(--bg)}
+      :root[data-theme="light"] .cur-switch button.on,:root[data-theme="light"] .seg button.on{background:var(--ink);color:#fff}
+      .rate-box input{border-radius:8px}
+      .tabs-in{border-radius:14px;border:1px solid var(--border)}
+      .tab{border-radius:8px;font-weight:500}
+      .tab.on{background:var(--ink);color:var(--bg);box-shadow:none}
+      .tab.on .cnt{color:var(--faint)}
+      :root[data-theme="light"] .tab.on{background:var(--ink);color:#fff}
+      :root[data-theme="light"] .tab.on .cnt{color:rgba(255,255,255,.65)}
+      .subtabs button{border-radius:8px;font-weight:500;box-shadow:none}
+      .subtabs button.on{background:var(--ink);border-color:var(--ink);color:var(--bg);box-shadow:none}
+      :root[data-theme="light"] .subtabs button.on{color:#fff}
+      .sort-seg button{border-radius:8px;font-weight:500;box-shadow:none}
+      .sort-seg button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+      :root[data-theme="light"] .sort-seg button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+      .provider-picker summary,.cap-box,.calc-input,.tool-search{border-radius:8px;box-shadow:none;font-weight:500}
+      .provider-panel{border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+      .f-opt{border-radius:6px}
+      .f-opt input{accent-color:var(--accent)}
+      .chip{border-radius:8px;box-shadow:none}
+      .chip button,.tray .t-chip button{border-radius:6px}
+      .fav-toggle.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+      :root[data-theme="light"] .fav-toggle.on{color:#fff}
+      .btn-primary{background:var(--ink);color:var(--bg);box-shadow:none;font-weight:600}
+      :root[data-theme="light"] .btn-primary{color:#fff}
+      .cmp-btn{font-weight:500}
+      .cmp-btn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+      :root[data-theme="light"] .cmp-btn.on{color:#fff}
+      .star-btn.on{color:var(--accent)}
+      .star-btn:hover{color:var(--accent)}
+      .expand-btn{border-radius:6px}
+      /* cards & panels */
+      .change-card,.bento-card,.nz-card{border-radius:14px;box-shadow:var(--shadow)}
+      .bento-card.on{border-color:var(--border-strong);box-shadow:inset 0 0 0 1px var(--border-strong)}
+      .new-zone{border-radius:14px;box-shadow:none}
+      .new-zone.flash{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+      .nz-warn,.newtag,.opentag,.effort,.price-badge,.price-src,.rank-none{border-radius:6px;font-weight:500;letter-spacing:0}
+      .nz-warn,.newtag{color:var(--accent)}
+      .tray{border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+      .tray .t-chip{border-radius:8px}
+      .cmp-panel{border-radius:16px;box-shadow:0 20px 56px rgba(0,0,0,.45)}
+      .cmp-cellbox,.cmp-modelhead{border-radius:10px}
+      .cmp-cellbox.best{border-color:var(--accent);background:transparent;box-shadow:inset 0 0 0 1px var(--accent)}
+      .cmp-cellbox.best .v{color:var(--accent)}
+      .share-body img{border-radius:14px;box-shadow:none}
+      /* rank: plain instrument numerals, no medals */
+      .medal,.rank-n{width:auto;height:auto;border:0;background:none;box-shadow:none;border-radius:0;
+        font-family:var(--mono);font-size:17px;font-weight:500;color:var(--muted)}
+      .medal.g1{background:none;color:var(--accent);font-size:19px;font-weight:600;box-shadow:none}
+      .medal.g2,.medal.g3{background:none;color:var(--ink)}
+      .delta{font-weight:500}
+      .delta.new{color:var(--accent);font-weight:600;letter-spacing:0}
+      /* signature: tick-scale score track */
+      .scorebar{height:10px;border-radius:0;background:transparent;overflow:visible;position:relative;
+        background-image:repeating-linear-gradient(90deg,var(--border-strong) 0 1px,transparent 1px 10%);
+        background-size:100% 5px;background-repeat:no-repeat;background-position:bottom left}
+      .scorebar i{height:3px;border-radius:0;background:var(--muted);position:absolute;left:0;top:0}
+      tr.leader-row .scorebar i{background:var(--accent)}
+      .mini-bar{height:3px;border-radius:0;background:var(--glass-3)}
+      .mini-bar i{background:var(--muted)}
+      .pers-track{height:3px;border-radius:0;background:var(--glass-3)}
+      .pers-track i{border-radius:0;background:var(--muted)}
+      .pers-track.slop i{background:var(--red)}
+      /* metric capsules -> quiet readouts */
+      .metric{border-radius:8px;box-shadow:none;background:transparent}
+      .metric.hot{border-color:var(--border-strong);background:transparent}
+      .metric .mk{color:var(--faint)}
+      /* rows */
+      tbody tr.mrow.sel td{background:var(--glass-2)}
+      tbody tr.mrow.flash td{background:rgba(224,164,88,.14)}
+      .table-shell.can-left td.cell-model{box-shadow:12px 0 14px -12px rgba(0,0,0,.5)}
+      thead th:first-child{border-top-left-radius:14px}
+      thead th:last-child{border-top-right-radius:14px}
+      .score-none,.tie-note{color:var(--accent);font-weight:500}
+      .price-badge{color:var(--muted)}
+      @media (max-width:820px){
+        .tabs-in{border-radius:14px}
+        tbody tr.mrow{border-radius:14px;box-shadow:none}
+        tbody tr.detail-row td{border-radius:14px}
+        .bento-card{border-radius:12px}
+        .mast-main h1{font-size:28px}
+      }
+    </style>
   </head>
   <body>
     <header class="masthead">
@@ -684,6 +775,7 @@
       <p>单任务成本 / 耗时 / 性格指数（2026-12-21 新增，界面改为任务仪表盘）：语言榜单任务成本与耗时取自 <a href="https://artificialanalysis.ai/leaderboards/models" target="_blank" rel="noopener">Artificial Analysis 模型榜</a> Intelligence Index 的 Cost per Task 与 Time per Task（一个 Index 任务的加权平均成本与推理耗时），2026-12-23 抓取，按本行配置档位（effort）逐个匹配，AA 配置名写在行详情；覆盖 19/50，其余模型 AA 当前 Index 未测该配置，标「未公布」不推算。性格指数取自 <a href="https://artificialanalysis.ai/evaluations/aa-personalitybench/indexes" target="_blank" rel="noopener">AA-PersonalityBench</a> 八个指数（表达 / 条理 / 信息量 / 透明 / 温暖 / 笃定 / 想象 / 套话，1–100 百分位，900 题、无系统提示词的默认风格），行内「性格指数」为除套话外七维均值，套话（填充套话程度，越低越好）不计入均值、只在详情八维条中单列；测评配置多为该模型最高档，与本行档位不同时详情注明测评配置名；覆盖 30/50。视频单任务成本 = 生成 10 秒 720p 成本（720p 秒价 × 10，无 720p 档用代表价并在详情注明）；图片为单张成本；语音为千字成本（每百万字符价 ÷ 1000），音频创作为单首成本。AA 竞技场未公布视频 / 图片 / 语音的生成耗时，三榜耗时一律标「未公布」；三榜第三个指标胶囊相应换为该榜关键指标（视频最长时长、图片编辑 Elo、语音语言数 / 音频创作器乐 Elo），不硬凑性格。排序胶囊新增单任务成本低→高、耗时短→长、性格指数高→低（其他榜为对应关键指标高→低），无数据者排末尾；三层控制仍互不自动联动。本期（2026-12-23）复核：Kimi K3.2 Flash max 档单任务成本 $1.54（耗时 AA 未公布），暂无性格数据；Opus 5.6 / Sonnet 5.6 单任务仍为 max 档读数（$11.56 / 25.7 分钟、$7.89 / 21.8 分钟），综合分本期最佳配置为 xhigh、详情注明测评配置；其余性格八维抽查无变化，单任务耗时小幅漂移（Kimi K3.1 Pro 38.0→40.2、Qwen4 Max 23.1→23.7 分钟）；名次涨跌相对 2026-12-22 期；汇率更新为 2026-12-22 中间价 6.7060。</p>
       <p>说明：排名旁的 ↑n / ↓n / — / NEW 为相对基准期对应（子）榜名次的变化，NEW 表示本期新进收录。视频（文生视频 / 图生视频 / 视频编辑）、图片（文生图 / 图片编辑）、语音（盲听 / 声音克隆 / 音频创作）三榜各有子榜、分别按该维度分数排名，性价比、榜首与对比口径随当前子榜；同分按误差小者在前（无误差字段的保持数据顺序），无当前子榜评分的模型排末尾并标「无评分」。涨跌基准：各榜及子榜均相对 2026-12-22 期对应（子）榜名次，本期新进收录的行标 NEW。切榜会记住各榜上次看的子榜。散点图为当前（子）榜分数对代表价（对数轴，货币与汇率跟随页顶设置），无价或无当前子榜评分的模型不入图并在图内注明。顶部筛选只保留提供商（多选，组内为「或」）、价格上限、开源/闭源与收藏，组间为「与」，已选条件以标签呈现可逐个移除，筛选状态写入页面链接的 hash。页面只有三层控制、互不自动联动：能力胶囊决定按什么能力分排行，排序胶囊（分数 / 性价比 / 价格低→高 / 单任务成本 / 耗时 / 性格指数 / 最新发布）只改顺序，筛选条只决定显示谁；点任何一层不会自动改动另外两层（切换榜单或能力时排序回到「分数」除外）。性价比为 0–100 指数：先把当前能力分与代表价各自在本榜有价有分的模型中归一到 0–100（价格取对数、翻倍等距，便宜者价格分高），再按分数四成、价格六成合成，越高越划算；直接用分数除以价格时，价格跨度达数百倍而分数只差三成，顺序几乎与纯价格排序相同，故不用相除。筛选不改变指数。成本计算器按代表价估算月成本（语言为 3 输入 : 1 输出混合价，视频为代表价、不同分辨率档见三档价，音频创作按 $/首代表价），未公布价无法估算月成本。收藏与主题选择随链接 hash 保存；分享图按当前榜单、当前能力分数与当前筛选生成分数前十名 PNG，与当前排序无关。分数带 ± 的为误差范围，误差重叠的模型质量视为打平，排名先后不代表真实差距；本页为快照，不实时更新，价格与排名请以来源页面为准。</p>
       </div>
+      <p class="dim" style="margin-top:14px">界面重设计方法：<a href="https://github.com/heydamir/unslop">unslop by @heydamir</a>（CC BY 4.0）</p>
     </footer>
 
     <section class="compare-view" id="compareView" aria-label="模型对比" role="dialog" aria-modal="true">
@@ -2645,71 +2737,68 @@ function generateShareImage(){
   canvas.width=W; canvas.height=H;
   var ctx=canvas.getContext("2d");
   var bg=ctx.createLinearGradient(0,0,W,H);
-  bg.addColorStop(0,"#171436"); bg.addColorStop(.55,"#141228"); bg.addColorStop(1,"#0c1a24");
+  bg.addColorStop(0,"#101216"); bg.addColorStop(1,"#101216");
   ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
   function glow(x,y,r,color){
     var g=ctx.createRadialGradient(x,y,0,x,y,r);
     g.addColorStop(0,color); g.addColorStop(1,"rgba(0,0,0,0)");
     ctx.fillStyle=g; ctx.fillRect(x-r,y-r,r*2,r*2);
   }
-  glow(140,-40,520,"rgba(99,102,241,.55)");
-  glow(1020,60,460,"rgba(168,85,247,.42)");
-  glow(900,1320,480,"rgba(45,212,191,.28)");
   ctx.fillStyle="rgba(255,255,255,.07)";
   ctx.strokeStyle="rgba(255,255,255,.16)";
   ctx.lineWidth=1.5;
   roundRectPath(ctx,48,48,W-96,H-96,36); ctx.fill(); ctx.stroke();
-  ctx.fillStyle="#f4f5fb";
+  ctx.fillStyle="#eceef2";
   ctx.font="800 58px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif";
   ctx.fillText("模型排行",88,138);
   ctx.font="700 25px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif";
-  ctx.fillStyle="#c4b5fd";
+  ctx.fillStyle="#a7adb8";
   ctx.fillText(b.label+" · "+(u?u.name+"能力榜":"")+" · 分数前十",88,184);
   ctx.font="500 23px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif";
-  ctx.fillStyle="rgba(244,245,251,.68)";
+  ctx.fillStyle="rgba(236,238,242,.68)";
   var filterNote=activeFilterCount()?" · 已应用 "+activeFilterCount()+" 项筛选":"";
   ctx.fillText("2026.12.23 期 · 数据截至 2026-12-23"+filterNote,88,224);
   var y=272;
   rows.forEach(function(r,i){
     var rowH=82;
-    ctx.fillStyle=i===0?"rgba(245,158,11,.14)":"rgba(255,255,255,.055)";
-    ctx.strokeStyle=i===0?"rgba(245,158,11,.45)":"rgba(255,255,255,.11)";
+    ctx.fillStyle=i===0?"rgba(224,164,88,.10)":"rgba(255,255,255,.04)";
+    ctx.strokeStyle=i===0?"rgba(224,164,88,.55)":"rgba(255,255,255,.10)";
     roundRectPath(ctx,80,y,W-160,rowH,22); ctx.fill(); ctx.stroke();
     var cx=132,cy=y+rowH/2;
     if(i===0){
       var gold=ctx.createLinearGradient(cx-27,cy-27,cx+27,cy+27);
-      gold.addColorStop(0,"#fde68a"); gold.addColorStop(1,"#f59e0b");
+      gold.addColorStop(0,"#e0a458"); gold.addColorStop(1,"#e0a458");
       ctx.fillStyle=gold;
     } else ctx.fillStyle="rgba(255,255,255,.13)";
     ctx.beginPath(); ctx.arc(cx,cy,27,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle=i===0?"#3a2403":"#f4f5fb";
+    ctx.fillStyle=i===0?"#191104":"#eceef2";
     ctx.font="800 27px -apple-system, sans-serif";
     ctx.textAlign="center"; ctx.textBaseline="middle";
     ctx.fillText(String(i+1),cx,cy+1);
     ctx.textAlign="left"; ctx.textBaseline="alphabetic";
-    ctx.fillStyle="#f4f5fb";
+    ctx.fillStyle="#eceef2";
     ctx.font="750 31px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif";
     ctx.fillText(fitText(ctx,r.n,470),184,y+37);
     ctx.font="500 22px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif";
-    ctx.fillStyle="rgba(244,245,251,.66)";
+    ctx.fillStyle="rgba(236,238,242,.66)";
     ctx.fillText(fitText(ctx,r.p+(r.cfg?" · "+r.cfg:"")+(r.open?" · 开放权重":""),470),184,y+65);
     ctx.textAlign="right";
-    ctx.fillStyle=i===0?"#fcd34d":"#f4f5fb";
+    ctx.fillStyle=i===0?"#e0a458":"#eceef2";
     ctx.font="800 38px -apple-system, sans-serif";
     ctx.fillText(formatScore(curScore(r)),W-112,y+39);
     ctx.font="550 21px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif";
-    ctx.fillStyle="rgba(244,245,251,.66)";
+    ctx.fillStyle="rgba(236,238,242,.66)";
     ctx.fillText((u?u.unit:"分数")+" · "+(curPrice(r)==null?"未公布":moneyText(curPrice(r))+" "+curPriceUnit()),W-112,y+67);
     ctx.textAlign="left";
     y+=rowH+10;
   });
   if(!rows.length){
-    ctx.fillStyle="rgba(244,245,251,.75)";
+    ctx.fillStyle="rgba(236,238,242,.75)";
     ctx.font="600 28px -apple-system, 'PingFang SC', sans-serif";
     ctx.fillText("当前筛选下没有带评分的模型",88,330);
   }
   ctx.font="500 21px -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif";
-  ctx.fillStyle="rgba(244,245,251,.58)";
+  ctx.fillStyle="rgba(236,238,242,.58)";
   var src=state.board==="lang"?"来源：BenchLeader Index 与分类分 · 50 分为平均水平":
     "来源：Artificial Analysis 竞技场 Elo · 价格口径见原榜详情";
   ctx.fillText(src,88,H-92);
