@@ -1549,7 +1549,7 @@ var BOARDS = {
    {id:"i2v",name:"图生视频",field:"s2",errField:"s2e",colLabel:"图生视频",unit:"图生 Elo",cmpLabel:"图生视频 Elo",noScore:"无图生评分",
     prev:PREV_RANKS_VIDEO_I2V,prevTitle:"2026-12-31 期图生名次",newTitle:"相对 2026-12-31 期新进收录",
     sourceNote:" · <b>当前为图生视频子榜</b>，按图生 Elo 排名；榜首 Kling 4.5 Preview 1246，Dreamina Seedance 2.6 1217、PixVerse V7 1186、Muse Video 2 1185 紧随，无图生评分的模型排末尾标「无评分」；涨跌相对 2026-12-31 期图生名次",
-    champLine:"图生 1246±15 仍居第一，领先 Dreamina Seedance 2.6（1217）共 29 分、误差不重叠；文生 1270 亦居第一，编辑榜无条目。",
+    champLine:"图生 1246±15 仍居第一，领先 Dreamina Seedance 2.6（1217）共 29 分、95% 区间略有重叠；文生 1270 亦居第一，编辑榜无条目。",
     champStats:function(r){ return [
       {k:"图生 Elo",v:r.s2,gold:1},
       {k:"第二",v:"Dreamina Seedance 2.6 1217"},
@@ -2140,7 +2140,7 @@ function renderNewZone(){
   if(!isVideo && !isAudio){ zone.hidden=true; rl.hidden=true; zone.innerHTML=""; rl.innerHTML=""; return; }
   rl.hidden=false;
   rl.innerHTML=(isVideo
-    ? "<span>新上线：<b>Kling 4.5 Preview</b>（12-14）· <b>Dreamina Seedance 2.6</b>（12-16，API 已开放），均暂无 AA 评分</span>"
+    ? "<span>新上线："+VIDEO_NEW.map(function(r){return "<b>"+esc(r.n)+"</b>（"+esc(r.rel)+"）";}).join(" · ")+"，暂无 AA 评分</span>"
     : "<span>新上线：<b>Seed Audio 1.5</b>（字节，11-30，音频创作模型），无 AA TTS 评分、不参与盲听/克隆排名</span>")+
     '<span class="rl-go">定位到新上线区 ↓</span>';
   rl.onclick=function(){
@@ -2784,11 +2784,11 @@ function renderChanges(){
   items.push({
     k:"新进榜",
     t:newRows.length?newRows.slice(0,2).map(function(r){return r.n;}).join("、")+(newRows.length>2?" 等 "+newRows.length+" 个":""):"本期无新进收录",
-    d:state.board==="video"?"另有 Kling 4.5 Preview、Dreamina Seedance 2.6 已发布但暂无 AA 评分，见新上线区。":
+    d:state.board==="video"?(newRows.length?"点击定位到榜单行并展开详情。":VIDEO_NEW.length?"另有 "+VIDEO_NEW.map(function(r){return r.n;}).join("、")+" 已发布但暂无 AA 评分，见新上线区。":"本期没有尚待评分的新上线模型。点击查看当前榜首。"):
       state.board==="audio"?(u&&u.id==="create"?"Seed Audio 1.5 无 AA 音乐榜评分排末尾，规格见新上线区。点击定位到榜单行并展开详情。":"另有字节 Seed Audio 1.5（音频创作模型、无 TTS 评分）见音频创作榜末尾与新上线区。点击定位到榜单行并展开详情。"):
       (newRows.length?"点击定位到榜单行并展开详情。":"点击查看当前榜首。"),
     key:newRows.length?rowKey(newRows[0]):(boardRows()[0]?rowKey(boardRows()[0]):null),
-    action:state.board==="video"?"newzone":null
+    action:state.board==="video"&&!newRows.length&&VIDEO_NEW.length?"newzone":null
   });
   items.push(rise?{
     k:"涨幅最大",t:rise.r.n+" ↑"+rise.d,d:"由第 "+rise.from+" 名升至第 "+rise.to+" 名（"+subName()+"榜）。",key:rowKey(rise.r)
